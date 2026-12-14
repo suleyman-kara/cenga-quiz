@@ -2,6 +2,7 @@ import type { ClubConfig } from "../club.config";
 import { club } from "../club.config";
 import { DEFAULT_THEME, isThemeId, type ThemeId } from "../../shared/themes";
 import { buildThemeVars } from "./applyTheme";
+import type { MessageKey } from "../i18n";
 
 type ChoiceColors = readonly [string, string, string, string];
 
@@ -15,6 +16,8 @@ export interface ThemeLook {
   choiceColors?: ChoiceColors;
   /** Extra decoration on the stage and phones. */
   decor: "none" | "snow";
+  /** Short label shown next to the logo on the stage and phones during a game. */
+  badge?: MessageKey;
 }
 
 export const THEMES: Record<ThemeId, ThemeLook> = {
@@ -32,6 +35,7 @@ export const THEMES: Record<ThemeId, ThemeLook> = {
     // kırmızı, çam yeşili, koyu altın, gece mavisi: hepsi beyazla ≥ 5.3:1
     choiceColors: ["#C8102E", "#17663A", "#8A6400", "#2C4F8C"],
     decor: "snow",
+    badge: "theme.newyear.badge",
   },
 };
 

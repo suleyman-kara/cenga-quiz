@@ -103,6 +103,7 @@ export const en = {
   "editor.themeHint": "The big screen and phones open with this theme.",
   "theme.default": "Club theme",
   "theme.newyear": "New Year",
+  "theme.newyear.badge": "New Year Special",
   "editor.question": "Question {n}",
   "editor.text": "Question text",
   "editor.option": "Option {n}",

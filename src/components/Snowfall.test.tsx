@@ -30,6 +30,22 @@ describe("<Snowfall>", () => {
   });
 });
 
+describe("snowflake shape", () => {
+  it("flakes are big enough for the six-armed shape to read", () => {
+    for (const variant of ["stage", "phone"] as const) {
+      const flakes = render(<Snowfall variant={variant} />).container.querySelectorAll<HTMLElement>(".snowfall__flake");
+      for (const f of flakes) expect(parseInt(f.style.getPropertyValue("--size"), 10)).toBeGreaterThanOrEqual(10);
+    }
+  });
+
+  it("CSS draws a snowflake with a mask, not a round dot", () => {
+    const css = readFileSync(join(__dirname, "../styles/base.css"), "utf8");
+    const flake = [...css.matchAll(/^\.snowfall__flake\s*\{([^}]*)\}/gm)].map((m) => m[1]).join("\n");
+    expect(flake).toMatch(/mask:\s*url\("data:image\/svg\+xml/);
+    expect(flake).not.toMatch(/border-radius:\s*50%/);
+  });
+});
+
 describe("Snowfall layering (CSS)", () => {
   // jsdom does not paint: guard the stacking contexts that keep the z-index -1 snow above the
   // opaque layout backgrounds on both the phone and the stage.

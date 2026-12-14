@@ -177,6 +177,7 @@ export function PlayerGame() {
   return (
     <Layout
       offline={lost}
+      badge={look.badge && t(look.badge)}
       aside={
         state?.phase === "lobby" ? (
           <span className="chip">{t("join.pinChip", { pin })}</span>

@@ -368,6 +368,7 @@ function BigScreen({ pin }: { pin: string }) {
     <Layout
       variant="stage"
       showLogo={!ended}
+      badge={look.badge && t(look.badge)}
       offline={lost}
       aside={
         !ended && state ? (

@@ -23,7 +23,8 @@ export function Snowfall({ variant }: { variant: "stage" | "phone" }) {
       aria-hidden="true"
     >
       {Array.from({ length: n }, (_, i) => {
-        const size = 4 + Math.round(rand(i, 1) * (variant === "stage" ? 10 : 6));
+        const size = (variant === "stage" ? 12 : 10) + Math.round(rand(i, 1) * (variant === "stage" ? 14 : 8));
+        const spin = Math.round((rand(i, 8) - 0.5) * 360);
         return (
           <span
             key={i}
@@ -37,6 +38,7 @@ export function Snowfall({ variant }: { variant: "stage" | "phone" }) {
                 "--delay": `${(-rand(i, 4) * 19).toFixed(1)}s`,
                 "--drift": `${Math.round((rand(i, 5) - 0.5) * 80)}px`,
                 "--o": (0.45 + rand(i, 7) * 0.5).toFixed(2),
+                "--spin": `${spin}deg`,
               } as CSSProperties
             }
           />

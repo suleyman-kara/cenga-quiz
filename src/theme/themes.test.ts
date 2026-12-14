@@ -36,6 +36,13 @@ describe("THEMES", () => {
     }
   });
 
+  it("newyear has a tr/en badge next to the logo; the club theme has none", () => {
+    expect(THEMES.default.badge).toBeUndefined();
+    const key = THEMES.newyear.badge!;
+    expect(translate("tr", key)).toBe("Yılbaşı Özel");
+    expect(translate("en", key)).toBe("New Year Special");
+  });
+
   it.each(THEME_IDS)("%s: all colours are 6-digit hex", (id) => {
     const t = themedClub(club, id);
     for (const v of [...Object.values(t.colors), ...t.choices.map((c) => c.color)]) expect(v).toMatch(/^#[0-9a-f]{6}$/i);
