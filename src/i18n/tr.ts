@@ -284,4 +284,13 @@ export const tr: Messages = {
   "demo.musicDouble": "Soru (2× puan)",
   "demo.musicUrgent": "Son saniyeler",
   "demo.musicStop": "Müziği durdur",
+  "demo.restartHint": "Oyuncu sayısı ve kısa sorular ayarı \"Baştan başlat\" ile uygulanır; tema hemen değişir.",
+  "demo.hostOnly": "Test sayfasında yalnızca sunum ekranı açılır.",
+  "demo.sound.join": "Katılım",
+  "demo.sound.leadIn": "Hazır olun",
+  "demo.sound.go": "Başla",
+  "demo.sound.tick": "Tik tak",
+  "demo.sound.reveal": "Cevap",
+  "demo.sound.leaderboard": "Sıralama",
+  "demo.sound.fanfare": "Fanfar",
 };

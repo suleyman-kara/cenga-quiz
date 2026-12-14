@@ -146,21 +146,25 @@ export function createDemoGame(opts: DemoOptions): DemoGame {
   };
 
   const players = () => (room.players ?? {}) as Record<string, PlayerEntry>;
-  const join = (uid: string, name: string) => {
-    const count = Object.keys(players()).length + 1;
-    apply({
-      [`players/${uid}`]: { name, joinedAt: now() },
-      "meta/playerCount": count,
-      "meta/full": count >= club.game.maxPlayers,
-      "meta/lastActivityAt": now(),
-    });
+  /** What the join/leave database triggers keep up to date in production. */
+  const recount = (): Patch => {
+    const count = Object.keys(players()).length;
+    return { "meta/playerCount": count, "meta/full": count >= club.game.maxPlayers, "meta/lastActivityAt": now() };
   };
+  const withRecount = (patch: Patch) => {
+    room = applyPatch(room, patch);
+    apply(recount());
+  };
+  const join = (uid: string, name: string) => withRecount({ [`players/${uid}`]: { name, joinedAt: now() } });
 
   // bots trickle into the lobby (each join plays the stage's join sound)
   const botCount = Math.max(0, Math.min(MAX_BOTS, Math.floor(opts.bots)));
   for (let i = 0; i < botCount; i++) {
     later(() => {
-      if (room.state?.phase === "lobby") join(`bot-${i}`, BOT_NAMES[i]);
+      // the same rules as a real join: open lobby, not full, not kicked
+      if (room.state?.phase === "lobby" && !room.meta?.locked && !room.meta?.full && !room.banned?.[`bot-${i}`]) {
+        join(`bot-${i}`, BOT_NAMES[i]);
+      }
     }, 1200 + i * (700 + Math.floor(random() * 900)));
   }
 
@@ -171,13 +175,13 @@ export function createDemoGame(opts: DemoOptions): DemoGame {
     if (!s || s.phase !== "question" || s.qIndex === answeredFor) return;
     answeredFor = s.qIndex;
     const q = quiz.questions[s.qIndex];
-    const window = Math.max(1000, s.endsAt - s.startedAt);
+    const span = Math.max(1000, s.endsAt - s.startedAt);
     for (const uid of Object.keys(players())) {
       if (!uid.startsWith("bot-")) continue;
       const r = random();
       if (r > 0.92) continue;
       const choice = r < 0.62 ? q.correct : Math.floor(random() * q.options.length);
-      const delay = s.startedAt - now() + 400 + Math.floor(random() * window * 0.75);
+      const delay = s.startedAt - now() + 400 + Math.floor(random() * span * 0.75);
       later(() => writeAnswer(uid, s.qIndex, choice), Math.max(0, delay));
     }
   }
@@ -226,10 +230,10 @@ export function createDemoGame(opts: DemoOptions): DemoGame {
         apply(planEnd(room, ctx()));
         return { ok: true, resultId: "demo" } as HostActionMap[A]["res"];
       case "kickPlayer":
-        apply(planKickMany(room, ctx(), [r.uid as string]));
+        withRecount(planKickMany(room, ctx(), [r.uid as string]));
         break;
       case "kickPlayers":
-        apply(planKickMany(room, ctx(), r.uids as string[]));
+        withRecount(planKickMany(room, ctx(), r.uids as string[]));
         break;
       case "setLobbyLocked":
         apply(planSetLobbyLocked(room, ctx(), r.locked as boolean));
@@ -265,7 +269,13 @@ export function createDemoGame(opts: DemoOptions): DemoGame {
       return () => subs.delete(s);
     },
     async hostCall(action, req) {
-      return run(action, req);
+      try {
+        return run(action, req);
+      } catch (err) {
+        // shaped like a callable HttpsError, so the stage shows the server's Turkish message
+        if (err instanceof GameError) throw Object.assign(new Error(err.message), { code: `functions/${err.code}` });
+        throw err;
+      }
     },
     async checkGame(pin) {
       if (pin !== DEMO_PIN || !room.meta || room.state?.phase === "ended") return { kind: "notFound" };
@@ -287,8 +297,8 @@ export function createDemoGame(opts: DemoOptions): DemoGame {
     },
     async leaveLobby() {
       if (room.state?.phase !== "lobby") throw new GameError("permission-denied", "PERMISSION_DENIED");
-      const count = Math.max(0, Object.keys(players()).length - 1);
-      apply({ [`players/${DEMO_UID}`]: null, "meta/playerCount": count, "meta/full": false });
+      if (!players()[DEMO_UID]) return;
+      withRecount({ [`players/${DEMO_UID}`]: null });
     },
     setTheme(theme) {
       apply({ "meta/theme": theme === DEFAULT_THEME ? null : theme });

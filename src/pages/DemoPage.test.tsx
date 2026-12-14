@@ -61,13 +61,35 @@ describe("DemoPage (test page)", () => {
     renderDemo();
     const board = screen.getByRole("region", { name: t("demo.sounds") });
     for (const name of Object.keys(SOUNDS)) {
-      await userEvent.click(within(board).getByRole("button", { name }));
+      await userEvent.click(within(board).getByRole("button", { name: new RegExp(`\\(${name}\\)$`) }));
       expect(audio.play).toHaveBeenLastCalledWith(name);
     }
     await userEvent.click(within(board).getByRole("button", { name: t("demo.musicLobby") }));
     expect(audio.setMusic).toHaveBeenLastCalledWith({ track: "lobby", double: false, urgent: false });
     await userEvent.click(within(board).getByRole("button", { name: t("demo.musicStop") }));
     expect(audio.setMusic).toHaveBeenLastCalledWith(null);
+  });
+
+  it("settings apply on restart only; restart reloads both frames on the new game", async () => {
+    renderDemo();
+    const game = w[DEMO_GLOBAL];
+    const stage = screen.getByTitle(t("demo.stage"));
+    const bots = screen.getByLabelText(t("demo.bots"));
+    await userEvent.clear(bots);
+    await userEvent.type(bots, "3");
+    await userEvent.click(screen.getByLabelText(t("demo.short")));
+    expect(w[DEMO_GLOBAL]).toBe(game); // the running game (and the frames) keep going
+    expect(screen.getByTitle(t("demo.stage"))).toBe(stage);
+    await userEvent.click(screen.getByRole("button", { name: t("demo.restart") }));
+    expect(w[DEMO_GLOBAL]).not.toBe(game);
+    expect(screen.getByTitle(t("demo.stage"))).not.toBe(stage);
+  });
+
+  it("clears the demo player's session when the page closes", () => {
+    const { unmount } = renderDemo();
+    w[DEMO_GLOBAL] && localStorage.setItem("demo.quiz.session.100000", "{}");
+    unmount();
+    expect(localStorage.getItem("demo.quiz.session.100000")).toBeNull();
   });
 
   it("restart builds a fresh game with the chosen number of players", async () => {

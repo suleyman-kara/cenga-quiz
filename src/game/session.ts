@@ -4,6 +4,7 @@
  * anonymous uid on its own). Sessions expire after the room's abandon window.
  */
 import { club } from "../club.config";
+import { activeDemo } from "../demo/active";
 
 export interface PlayerSession {
   pin: string;
@@ -12,10 +13,11 @@ export interface PlayerSession {
 
 export const SESSION_TTL_MS = club.game.abandonedAfterHours * 3_600_000;
 
-const PREFIX = "quiz.session.";
-const LAST = "quiz.lastPin";
-const sessionKey = (pin: string) => `${PREFIX}${pin}`;
-const answeredPrefix = (pin: string) => `quiz.answered.${pin}.`;
+/** The /demo test page keeps its player in separate keys so it never touches a real session. */
+const ns = () => (activeDemo() ? "demo.quiz." : "quiz.");
+const sessionKey = (pin: string) => `${ns()}session.${pin}`;
+const lastKey = () => `${ns()}lastPin`;
+const answeredPrefix = (pin: string) => `${ns()}answered.${pin}.`;
 const answeredKey = (pin: string, qIndex: number) => `${answeredPrefix(pin)}${qIndex}`;
 
 function storage(): Storage | null {
@@ -42,7 +44,7 @@ export function loadSession(pin: string): PlayerSession | null {
 /** The most recently joined game, if its session is still valid. */
 export function loadLastSession(): PlayerSession | null {
   try {
-    const pin = storage()?.getItem(LAST);
+    const pin = storage()?.getItem(lastKey());
     return pin ? loadSession(pin) : null;
   } catch {
     return null;
@@ -52,7 +54,7 @@ export function loadLastSession(): PlayerSession | null {
 export function saveSession(s: PlayerSession): void {
   try {
     storage()?.setItem(sessionKey(s.pin), JSON.stringify({ ...s, savedAt: Date.now() }));
-    storage()?.setItem(LAST, s.pin);
+    storage()?.setItem(lastKey(), s.pin);
   } catch {
     /* storage unavailable: refresh will just ask to rejoin */
   }
@@ -63,7 +65,7 @@ export function clearSession(pin: string): void {
     const s = storage();
     if (!s) return;
     for (const k of Object.keys(s)) if (k === sessionKey(pin) || k.startsWith(answeredPrefix(pin))) s.removeItem(k);
-    if (s.getItem(LAST) === pin) s.removeItem(LAST);
+    if (s.getItem(lastKey()) === pin) s.removeItem(lastKey());
   } catch {
     /* ignore */
   }
@@ -76,7 +78,7 @@ export function clearSession(pin: string): void {
 export function finishSession(pin: string): void {
   try {
     const s = storage();
-    if (s?.getItem(LAST) === pin) s.removeItem(LAST);
+    if (s?.getItem(lastKey()) === pin) s.removeItem(lastKey());
   } catch {
     /* ignore */
   }

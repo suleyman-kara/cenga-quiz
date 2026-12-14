@@ -12,6 +12,7 @@ import { Layout } from "../components/Layout";
 import { themedClub } from "../theme/themes";
 import { club } from "../club.config";
 import { t, type MessageKey } from "../i18n";
+import { en } from "../i18n/en";
 import sample from "../../quizzes/ornek.json";
 
 const STAGE = { w: 1280, h: 720 };
@@ -35,24 +36,28 @@ type DemoWindow = Window & { [DEMO_GLOBAL]?: DemoGame };
  */
 export function DemoPage() {
   const [theme, setTheme] = useState<ThemeId>("newyear");
-  const [bots, setBots] = useState(11);
+  // settings apply on "Start over": changing them must not swap the game under running frames
+  const [bots, setBots] = useState("11");
   const [short, setShort] = useState(true);
   const [run, setRun] = useState(0);
   const [game, setGame] = useState<DemoGame | null>(null);
-  const themeRef = useRef(theme);
-  themeRef.current = theme;
+  const settings = useRef({ theme, bots, short });
+  settings.current = { theme, bots, short };
 
-  // a fresh game per run; frames are mounted only after it is on window (they read it from parent)
+  // a fresh game per run; frames are mounted (keyed by run) only after it is on window
   useLayoutEffect(() => {
-    const g = createDemoGame({ quiz: sample as unknown as Quiz, theme: themeRef.current, bots, seconds: short ? 8 : undefined });
-    clearSession(DEMO_PIN); // the phone starts on the join page every run
+    const s = settings.current;
+    const count = Math.max(0, Math.min(MAX_BOTS, Math.floor(Number(s.bots)) || 0));
+    const g = createDemoGame({ quiz: sample as unknown as Quiz, theme: s.theme, bots: count, seconds: s.short ? 8 : undefined });
     (window as DemoWindow)[DEMO_GLOBAL] = g;
+    clearSession(DEMO_PIN); // the phone starts on the join page every run
     setGame(g);
     return () => {
+      clearSession(DEMO_PIN); // demo keys, while demo mode is still on
       g.dispose();
       delete (window as DemoWindow)[DEMO_GLOBAL];
     };
-  }, [run, bots, short]);
+  }, [run]);
 
   useEffect(() => game?.setTheme(theme), [game, theme]);
 
@@ -90,7 +95,7 @@ export function DemoPage() {
               min={0}
               max={MAX_BOTS}
               value={bots}
-              onChange={(e) => setBots(Math.max(0, Math.min(MAX_BOTS, Number(e.target.value) || 0)))}
+              onChange={(e) => setBots(e.target.value)}
             />
           </label>
           <label className="demo__control demo__check">
@@ -101,6 +106,8 @@ export function DemoPage() {
             {t("demo.restart")}
           </button>
         </div>
+
+        <p className="muted">{t("demo.restartHint")}</p>
 
         {game && (
           <div className="demo__frames" key={run}>
@@ -141,6 +148,12 @@ function Frame({ title, src, size, className }: { title: string; src: string; si
   );
 }
 
+/** "Katılım (join)"; a sound added later without a translation still shows by its id. */
+function soundLabel(name: SoundName): string {
+  const key = `demo.sound.${name}`;
+  return key in en ? `${t(key as MessageKey)} (${name})` : `(${name})`;
+}
+
 /** Every effect (from the app's SOUNDS registry) and every music loop, one click each. */
 function SoundBoard() {
   const audio = useRef<StageAudio | null>(null);
@@ -168,7 +181,7 @@ function SoundBoard() {
         <span className="field__label">{t("demo.effects")}</span>
         {(Object.keys(SOUNDS) as SoundName[]).map((name) => (
           <button key={name} type="button" className="btn btn--ghost btn--small" onClick={() => withAudio((a) => a.play(name))}>
-            {name}
+            {soundLabel(name)}
           </button>
         ))}
       </div>

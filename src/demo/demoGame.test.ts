@@ -117,6 +117,31 @@ describe("demo game", () => {
     expect(state().qIndex).toBe(1);
   });
 
+  it("keeps playerCount right on kicks and leaves; bots never join a locked lobby or after a kick", async () => {
+    time.advance(1_500); // first bot is in (1.2 s), the second not yet
+    const first = Object.keys(game.read(paths.players(DEMO_PIN)) as object);
+    expect(first).toHaveLength(1);
+    await game.joinGame("Sen");
+    await game.leaveLobby();
+    await game.leaveLobby(); // not in the room: no change
+    expect(game.read(paths.meta(DEMO_PIN))).toMatchObject({ playerCount: 1 });
+    await game.hostCall("kickPlayer", { pin: DEMO_PIN, uid: first[0] });
+    expect(game.read(paths.meta(DEMO_PIN))).toMatchObject({ playerCount: 0 });
+    await game.hostCall("setLobbyLocked", { pin: DEMO_PIN, locked: true });
+    time.advance(60_000);
+    expect(game.read(paths.players(DEMO_PIN))).toBeNull();
+    await game.hostCall("setLobbyLocked", { pin: DEMO_PIN, locked: false });
+    time.advance(60_000);
+    expect(game.read(paths.player(DEMO_PIN, first[0]))).toBeNull(); // banned stays out
+  });
+
+  it("server refusals carry the callable error code and the Turkish message", async () => {
+    await expect(game.hostCall("startGame", { pin: DEMO_PIN })).rejects.toMatchObject({
+      code: "functions/failed-precondition",
+      message: "Başlatmak için en az bir oyuncu gerekli.",
+    });
+  });
+
   it("switching the theme updates meta live", () => {
     game.setTheme("default");
     expect(game.read(paths.meta(DEMO_PIN))).not.toHaveProperty("theme");

@@ -92,7 +92,9 @@ describe("demo mode touchpoints", () => {
       return useConnectionLost();
     });
     expect(result.current).toBe(false);
+    window.history.replaceState(null, "", `/host/game/${DEMO_PIN}`);
     render(<HostGate>{(user) => <p>içeride: {user.email}</p>}</HostGate>);
     expect(screen.getByText(/içeride/)).toBeInTheDocument();
+    window.history.replaceState(null, "", "/");
   });
 });

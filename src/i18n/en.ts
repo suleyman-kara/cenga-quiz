@@ -282,6 +282,15 @@ export const en = {
   "demo.musicDouble": "Question (2× points)",
   "demo.musicUrgent": "Last seconds",
   "demo.musicStop": "Stop music",
+  "demo.restartHint": "Player count and short questions apply on \"Start over\"; the theme changes at once.",
+  "demo.hostOnly": "Only the big screen opens on the test page.",
+  "demo.sound.join": "Join",
+  "demo.sound.leadIn": "Get ready",
+  "demo.sound.go": "Go",
+  "demo.sound.tick": "Tick",
+  "demo.sound.reveal": "Reveal",
+  "demo.sound.leaderboard": "Leaderboard",
+  "demo.sound.fanfare": "Fanfare",
 } as const;
 
 export type MessageKey = keyof typeof en;

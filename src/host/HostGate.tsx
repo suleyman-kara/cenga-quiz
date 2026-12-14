@@ -183,8 +183,19 @@ function VerifyEmail({ auth }: { auth: HostAuth }) {
 const DEMO_HOST: HostUser = { uid: "demo-host", email: "demo@demo", displayName: null };
 
 export function HostGate(props: { children: (user: HostUser, signOut: () => Promise<void>) => ReactNode }) {
-  // the /demo test page drives the real stage without a host account
-  if (activeDemo()) return <>{props.children(DEMO_HOST, async () => undefined)}</>;
+  // the /demo test page drives the real stage without a host account; any other host page
+  // inside the demo (e.g. "back to panel") would use real Firestore, so it is not offered
+  const demo = activeDemo();
+  if (demo) {
+    if (window.location.pathname === `/host/game/${demo.pin}`) return <>{props.children(DEMO_HOST, async () => undefined)}</>;
+    return (
+      <Layout>
+        <p className="center muted" role="status">
+          {t("demo.hostOnly")}
+        </p>
+      </Layout>
+    );
+  }
   return <RealHostGate {...props} />;
 }
 
