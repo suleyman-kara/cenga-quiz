@@ -45,6 +45,14 @@ describe("quiz draft", () => {
     expect(back).toEqual({ ok: true, quiz });
   });
 
+  it("keeps the theme through the draft; the club theme is left out", () => {
+    const themed = { ...quiz, theme: "newyear" as const };
+    expect(draftFromQuiz(themed).theme).toBe("newyear");
+    expect(validateQuiz(draftToInput(draftFromQuiz(themed)))).toEqual({ ok: true, quiz: themed });
+    expect(emptyDraft().theme).toBe("default");
+    expect(draftToInput({ ...draftFromQuiz(quiz), theme: "default" })).not.toHaveProperty("theme");
+  });
+
   it("blank seconds / image are left out; seconds text becomes a number", () => {
     let d = draftFromQuiz(quiz);
     d = updateQuestion(d, 0, { seconds: "", imageUrl: "  " });
@@ -100,6 +108,7 @@ describe("describeErrors", () => {
       draftToInput({
         title: "",
         description: "",
+        theme: "default",
         questions: [
           { text: "ok", options: ["a", "b"], correct: 0, seconds: "", imageUrl: "" },
           { text: "", options: ["a", ""], correct: 0, seconds: "3", imageUrl: "http://x" },
@@ -147,7 +156,7 @@ describe("editor extras", () => {
   });
 
   it("does not duplicate past the question limit", () => {
-    const d: QuizDraft = { title: "", description: "", questions: Array.from({ length: 100 }, () => q("x")) };
+    const d: QuizDraft = { title: "", description: "", theme: "default", questions: Array.from({ length: 100 }, () => q("x")) };
     expect(duplicateQuestion(d, 0)).toBe(d);
   });
 

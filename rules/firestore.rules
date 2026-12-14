@@ -27,7 +27,10 @@ service cloud.firestore {
     function validQuiz(d) {
       return d.ownerUid is string
         && d.title is string && d.title.size() >= 1 && d.title.size() <= 120
-        && d.questions is list && d.questions.size() >= 1 && d.questions.size() <= 100;
+        && d.questions is list && d.questions.size() >= 1 && d.questions.size() <= 100
+        // theme: optional; ids from shared/themes.ts (THEME_IDS). null is rejected on purpose:
+        // clients never write it (the club theme is stored as "no field", via deleteField()).
+        && (!('theme' in d) || d.theme in ['default', 'newyear']);
     }
 
     // Users may only check whether their own email is an allowed host. Doc ids are lowercase

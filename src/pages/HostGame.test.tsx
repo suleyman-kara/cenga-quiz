@@ -46,7 +46,7 @@ const t = (k: Parameters<typeof translate>[1], v?: Record<string, string | numbe
 const qState = (qIndex = 0): GameState => ({ phase: "question", qIndex, startedAt: 0, endsAt: 20_000, updatedAt: 0 });
 const question = (index = 0): ShownQuestion => ({ index, text: "Başkent?", optionCount: 2, options: ["İzmir", "Ankara"], seconds: 20 });
 const players = (n: number) => Array.from({ length: n }, (_, i) => ({ uid: `u${i}`, name: `Oyuncu ${i}`, joinedAt: i }));
-const meta = (p: Partial<{ locked: boolean }> = {}) => ({
+const meta = (p: Partial<{ locked: boolean; theme: "default" | "newyear" }> = {}) => ({
   hostUid: "h1",
   quizId: "q",
   title: "Genel kültür",
@@ -824,3 +824,30 @@ describe("HostGame", () => {
   });
 });
 
+
+describe("HostGame: quiz theme", () => {
+  beforeEach(() => {
+    vi.mocked(hostCall).mockReset().mockResolvedValue({ ok: true } as never);
+    vi.mocked(hooks.useGameState).mockReturnValue({ phase: "lobby", qIndex: -1, startedAt: 0, endsAt: 0, updatedAt: 0 });
+    vi.mocked(hooks.usePlayers).mockReturnValue(players(2));
+    vi.mocked(hooks.useAnswerUids).mockReturnValue([]);
+    vi.mocked(hooks.useServerNow).mockReturnValue(5_000);
+  });
+
+  it("the club look and no snow by default", () => {
+    vi.mocked(hooks.useMeta).mockReturnValue(meta());
+    const { container } = renderHost();
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+    expect(container.querySelector(".snowfall")).toBeNull();
+  });
+
+  it("newyear: themes the page and snows on the stage; leaving restores the club look", () => {
+    vi.mocked(hooks.useMeta).mockReturnValue(meta({ theme: "newyear" }));
+    const { container, unmount } = renderHost();
+    expect(document.documentElement.dataset.theme).toBe("newyear");
+    expect(container.querySelector(".snowfall")).toHaveAttribute("aria-hidden", "true");
+    unmount();
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+    expect(document.documentElement.style.getPropertyValue("--choice-0")).toBe(club.choices[0].color);
+  });
+});

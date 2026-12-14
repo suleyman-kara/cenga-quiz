@@ -15,6 +15,11 @@ function contrast(a: number, b: number): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+/** WCAG contrast ratio of two #rrggbb colours (1..21). */
+export function contrastRatio(a: string, b: string): number {
+  return contrast(luminance(a), luminance(b));
+}
+
 /** Returns white or near-black, whichever reads better on `bg`. */
 export function readableTextOn(bg: string): string {
   const l = luminance(bg);

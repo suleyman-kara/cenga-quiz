@@ -36,6 +36,8 @@
  * gameResults/{pin}_{meta.createdAt}  GameResultDoc  (Functions write, idempotent set(); host owner reads)
  */
 
+import type { ThemeId } from "./themes";
+
 export type Phase = "lobby" | "question" | "reveal" | "leaderboard" | "ended";
 
 // ---------- Quiz (authoring / Firestore) ----------
@@ -53,6 +55,8 @@ export interface QuizQuestion {
 export interface Quiz {
   title: string;
   description?: string;
+  /** Visual theme (shared/themes.ts); absent = the club's default look. */
+  theme?: ThemeId;
   questions: QuizQuestion[];
 }
 
@@ -109,6 +113,8 @@ export interface GameMeta {
   title: string;
   createdAt: number;
   questionCount: number;
+  /** the quiz's theme, copied by createGame; absent = default */
+  theme?: ThemeId;
   /** host closed the lobby: new joins are rejected (rules) */
   locked?: boolean;
   /** set once the result is safely in Firestore gameResults/{pin}_{createdAt} */

@@ -5,6 +5,7 @@
  */
 import { QUIZ_LIMITS } from "../../shared/quizValidate";
 import type { Quiz } from "../../shared/types";
+import { DEFAULT_THEME, type ThemeId } from "../../shared/themes";
 
 export interface QuestionDraft {
   text: string;
@@ -20,6 +21,7 @@ export interface QuestionDraft {
 export interface QuizDraft {
   title: string;
   description: string;
+  theme: ThemeId;
   questions: QuestionDraft[];
 }
 
@@ -43,13 +45,14 @@ export function isEmptyQuestion(q: QuestionDraft): boolean {
 }
 
 export function emptyDraft(): QuizDraft {
-  return { title: "", description: "", questions: [emptyQuestion()] };
+  return { title: "", description: "", theme: DEFAULT_THEME, questions: [emptyQuestion()] };
 }
 
 export function draftFromQuiz(quiz: Quiz): QuizDraft {
   return {
     title: quiz.title,
     description: quiz.description ?? "",
+    theme: quiz.theme ?? DEFAULT_THEME,
     questions: quiz.questions.map((q) => ({
       text: q.text,
       options: [...q.options],
@@ -66,6 +69,7 @@ export function draftToInput(d: QuizDraft): unknown {
   return {
     title: d.title,
     ...(d.description.trim() ? { description: d.description } : {}),
+    ...(d.theme !== DEFAULT_THEME ? { theme: d.theme } : {}),
     questions: d.questions.map((q) => {
       const out: Record<string, unknown> = { text: q.text, options: q.options, correct: q.correct };
       const s = q.seconds.trim();

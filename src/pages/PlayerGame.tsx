@@ -31,6 +31,8 @@ import { GapLine, MoveLine } from "../components/GapLine";
 import { DoubleBadge } from "../components/DoubleBadge";
 import { Leaderboard as LeaderboardList, isHotStreak } from "../components/Leaderboard";
 import { Confetti } from "../components/Confetti";
+import { Snowfall } from "../components/Snowfall";
+import { useGameTheme } from "../theme/useGameTheme";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { club } from "../club.config";
 import { t } from "../i18n";
@@ -59,6 +61,7 @@ export function PlayerGame() {
   const now = useServerNow();
   const hostOnline = useHostOnline(pin);
   const meta = useMeta(pin);
+  const look = useGameTheme(meta?.theme);
   const [askLeave, setAskLeave] = useState(false);
 
   // Kicked (banned/{uid}) or dropped by the server at start (capacity): own entry is gone.
@@ -183,6 +186,7 @@ export function PlayerGame() {
       }
     >
       <section className="player">
+        {look.decor === "snow" && <Snowfall variant="phone" />}
         {hostAway && !lost && (
           <p className="host-away" role="status">
             {t("player.hostAway")}

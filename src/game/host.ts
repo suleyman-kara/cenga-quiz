@@ -11,6 +11,7 @@ import {
 } from "firebase/auth";
 import { addDoc, collection, deleteDoc, deleteField, doc, getDoc, onSnapshot, query, updateDoc, where } from "firebase/firestore";
 import type { GameResultDoc, LiveGameDoc, Quiz, QuizDoc } from "../../shared/types";
+import { DEFAULT_THEME, isThemeId } from "../../shared/themes";
 import { auth, checkHostEmail } from "../firebase";
 import { firestore } from "../firestore";
 
@@ -198,15 +199,17 @@ export async function loadQuiz(id: string): Promise<Quiz | null> {
   const d = snap.data() as Partial<QuizDoc>;
   const quiz: Quiz = { title: d.title ?? "", questions: d.questions ?? [] };
   if (d.description) quiz.description = d.description;
+  if (isThemeId(d.theme) && d.theme !== DEFAULT_THEME) quiz.theme = d.theme;
   return quiz;
 }
 
-/** Replaces title, description and questions of an existing quiz (owner and createdAt stay). */
+/** Replaces title, description, theme and questions of an existing quiz (owner and createdAt stay). */
 export async function updateQuiz(id: string, quiz: Quiz): Promise<void> {
   const clean = JSON.parse(JSON.stringify(quiz)) as Quiz;
   await updateDoc(doc(firestore, "quizzes", id), {
     title: clean.title,
     description: clean.description ?? deleteField(),
+    theme: clean.theme ?? deleteField(),
     questions: clean.questions,
     updatedAt: Date.now(),
   });
