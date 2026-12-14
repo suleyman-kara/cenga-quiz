@@ -3,11 +3,14 @@ import { signInAnonymously } from "firebase/auth";
 import type { AnswerEntry, GameMeta, GameState, PlayerEntry } from "../../shared/types";
 import { auth, db } from "../firebase";
 import { paths } from "./paths";
+import { activeDemo } from "../demo/active";
 
 type ServerStamped<T, K extends keyof T> = Omit<T, K> & { [P in K]: object };
 
 /** Reuses the current (possibly persisted) user; otherwise signs in anonymously. */
 export async function ensureUid(): Promise<string> {
+  const demo = activeDemo();
+  if (demo) return demo.uid;
   await auth.authStateReady();
   if (auth.currentUser) return auth.currentUser.uid;
   const cred = await signInAnonymously(auth);
@@ -24,6 +27,8 @@ export type GameCheck =
  * players/{uid} is write-once, so somebody who already joined must rejoin, not join again.
  */
 export async function checkGame(pin: string): Promise<GameCheck> {
+  const demo = activeDemo();
+  if (demo) return demo.checkGame(pin);
   const uid = await ensureUid();
   const meta = await get(ref(db, paths.meta(pin)));
   if (!meta.exists()) return { kind: "notFound" };
@@ -44,6 +49,11 @@ export async function checkGame(pin: string): Promise<GameCheck> {
 
 /** Writes players/{uid}; `name` must already be normalized and valid. */
 export async function joinGame(pin: string, name: string): Promise<string> {
+  const demo = activeDemo();
+  if (demo) {
+    await demo.joinGame(name);
+    return demo.uid;
+  }
   const uid = await ensureUid();
   const entry: ServerStamped<PlayerEntry, "joinedAt"> = { name, joinedAt: serverTimestamp() };
   await set(ref(db, paths.player(pin, uid)), entry);
@@ -51,6 +61,8 @@ export async function joinGame(pin: string, name: string): Promise<string> {
 }
 
 export async function submitAnswer(pin: string, qIndex: number, choice: number): Promise<void> {
+  const demo = activeDemo();
+  if (demo) return demo.submitAnswer(qIndex, choice);
   const uid = await ensureUid();
   const entry: ServerStamped<AnswerEntry, "at"> = { choice, at: serverTimestamp() };
   await set(ref(db, paths.answer(pin, qIndex, uid)), entry);
@@ -58,6 +70,8 @@ export async function submitAnswer(pin: string, qIndex: number, choice: number):
 
 /** Leaves the lobby (wrong game, typo in the name): removes the player's own entry. */
 export async function leaveLobby(pin: string): Promise<void> {
+  const demo = activeDemo();
+  if (demo) return demo.leaveLobby();
   const uid = await ensureUid();
   await remove(ref(db, paths.player(pin, uid)));
 }
@@ -68,6 +82,11 @@ export async function leaveLobby(pin: string): Promise<void> {
  * an accepted write and the write-once rule denied the duplicate, or the page reloaded).
  */
 export async function fetchOwnAnswer(pin: string, qIndex: number): Promise<number | null> {
+  const demo = activeDemo();
+  if (demo) {
+    const own = demo.read(paths.answer(pin, qIndex, demo.uid)) as Partial<AnswerEntry> | null;
+    return typeof own?.choice === "number" ? own.choice : null;
+  }
   const uid = await ensureUid();
   const snap = await get(ref(db, paths.answer(pin, qIndex, uid)));
   if (!snap.exists()) return null;

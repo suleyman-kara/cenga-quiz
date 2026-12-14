@@ -14,6 +14,9 @@ const QuizEditor = lazy(() =>
   importWithReload(() => import("./pages/QuizEditor")).then((m) => ({ default: m.QuizEditor })),
 );
 
+// Test page: the real stage + phone pages driven by an in-memory demo game (no Firebase).
+const DemoPage = lazy(() => importWithReload(() => import("./pages/DemoPage")).then((m) => ({ default: m.DemoPage })));
+
 /** Renders `children` only for a well-formed :pin; anything else goes home with a message. */
 function ValidPin({ children }: { children: ReactNode }) {
   const { pin = "" } = useParams();
@@ -34,6 +37,7 @@ export function AppRoutes() {
             </ValidPin>
           }
         />
+        <Route path="/demo" element={<DemoPage />} />
         <Route path="/host" element={<HostPage />} />
         <Route path="/host/quiz/:id" element={<QuizEditor />} />
         <Route

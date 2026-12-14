@@ -60,6 +60,15 @@ içindir. Kaynaklar her maddenin altında.
   boştayken 3 sürekli açık örnek ücretlendirilir.
   _Kaynak: firebase.google.com/docs/functions/manage-functions_
 
+## Her güncellemeden sonra: test sayfası
+
+- [ ] `https://<proje>.web.app/demo` adresini açın. Gerçek sunum ekranı ve telefon ekranı yan yana,
+  sahte oyuncularla ve gerçek oyun kurallarıyla çalışır; Firebase'e hiçbir şey yazılmaz.
+  Temayı seçin, telefonda bir adla katılın, sahnede **Başlat** → cevap → sıralama → podyum
+  adımlarını gezin. Sesler için sahneye bir kez tıklayın; "Sesler" bölümünde her efekt ve
+  müzik tek tıkla çalar. Sayfa uygulamanın kendi ekranlarını kullandığı için yeni ekranlar ve
+  sesler ayrıca eklenmeden burada görünür.
+
 ## 3. Etkinlik günü — sunum bilgisayarı
 
 - [ ] Prize takılı, işletim sistemi uykusu kapalı (uygulama ekranı açık tutmayı

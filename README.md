@@ -55,6 +55,9 @@ canlı quiz sistemi.
 - **Lobi güvenliği:** Takma ad filtresi, en fazla 300 oyuncu (ayarlanabilir).
 - **Canlı kontrol:** Soru sırasında duraklat / devam, +15 saniye ve hatalı soruyu
   puanlamadan atlama. Klavye ve sunum kumandasıyla yönetim (Space, R, P).
+- **Test sayfası (`/demo`):** Gerçek sunum ekranı ve telefon, sahte oyuncularla ve gerçek oyun
+  kurallarıyla yan yana çalışır (Firebase'e yazmaz). Tema seçimi, tüm efektler ve müzikler tek
+  tıkla; her güncellemeden sonra hızlı kontrol için.
 - **Sonuçlar ve istatistik:** Panelde geçmiş oyunlar listelenir; her biri için
   sıralama ve soru bazında doğru cevap oranı CSV olarak indirilir. Yarım kalan
   (açık) oyunlara panelden dönülür.

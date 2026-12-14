@@ -5,6 +5,7 @@ import { Logo } from "../components/Logo";
 import { club } from "../club.config";
 import { t } from "../i18n";
 import { friendlyError, hostAuthError } from "../errors";
+import { activeDemo } from "../demo/active";
 
 export const MIN_PASSWORD_LENGTH = 8;
 const EMAIL_RE = /^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/;
@@ -179,7 +180,15 @@ function VerifyEmail({ auth }: { auth: HostAuth }) {
 }
 
 /** Renders children only for a signed-in host with a verified e-mail listed in allowedHosts. */
-export function HostGate({ children }: { children: (user: HostUser, signOut: () => Promise<void>) => ReactNode }) {
+const DEMO_HOST: HostUser = { uid: "demo-host", email: "demo@demo", displayName: null };
+
+export function HostGate(props: { children: (user: HostUser, signOut: () => Promise<void>) => ReactNode }) {
+  // the /demo test page drives the real stage without a host account
+  if (activeDemo()) return <>{props.children(DEMO_HOST, async () => undefined)}</>;
+  return <RealHostGate {...props} />;
+}
+
+function RealHostGate({ children }: { children: (user: HostUser, signOut: () => Promise<void>) => ReactNode }) {
   const auth = useHostAuth();
   const { status, user, signOut } = auth;
   const [signOutError, setSignOutError] = useState<string | null>(null);

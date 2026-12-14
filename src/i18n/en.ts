@@ -265,6 +265,23 @@ export const en = {
   "errors.network": "Connection problem. Check your internet and try again.",
   "errors.generic": "Something went wrong. Please try again.",
   "errors.unauthorizedDomain": "This domain is not authorized in Firebase (Authentication → Settings → Authorized domains).",
+
+  "demo.title": "Test page",
+  "demo.intro": "The real big screen and phone run with simulated players and the real game rules. Nothing is written to Firebase.",
+  "demo.howto": "Step through on the stage with its buttons (or Space); on the phone type a name, join and answer. Click the stage once to enable sound.",
+  "demo.bots": "Simulated players",
+  "demo.short": "Short questions (8 s)",
+  "demo.restart": "Start over",
+  "demo.stage": "Big screen",
+  "demo.phone": "Phone",
+  "demo.sounds": "Sounds",
+  "demo.effects": "Effects",
+  "demo.music": "Music",
+  "demo.musicLobby": "Lobby",
+  "demo.musicQuestion": "Question",
+  "demo.musicDouble": "Question (2× points)",
+  "demo.musicUrgent": "Last seconds",
+  "demo.musicStop": "Stop music",
 } as const;
 
 export type MessageKey = keyof typeof en;
