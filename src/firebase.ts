@@ -15,6 +15,7 @@ import {
 } from "../shared/types";
 import { EMULATORS, resolveFirebaseConfig } from "./config/firebaseConfig";
 import { wantsLongPolling } from "./config/longPolling";
+import { activeDemo } from "./demo/active";
 
 /**
  * Firebase bootstrap. Firestore lives in ./firestore.ts so the player bundle does not load it.
@@ -69,6 +70,8 @@ export async function hostCall<A extends HostAction>(
   action: A,
   args: HostActionMap[A]["req"],
 ): Promise<HostActionMap[A]["res"]> {
+  const demo = activeDemo();
+  if (demo) return demo.hostCall(action, args);
   const result = await hostFn({ action, ...args } as HostRequest);
   return result.data as HostActionMap[A]["res"];
 }

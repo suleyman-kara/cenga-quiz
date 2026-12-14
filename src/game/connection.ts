@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { goOffline, goOnline, onValue, ref } from "firebase/database";
 import { db } from "../firebase";
 import { createReconnectWatchdog } from "./watchdog";
+import { activeDemo } from "../demo/active";
 
 /**
  * Realtime Database connection state from `.info/connected`, shared by every screen
@@ -40,11 +41,16 @@ function subscribe(cb: () => void) {
   return () => listeners.delete(cb);
 }
 
+/** The demo page has no network connection to watch: always connected. */
+const DEMO_STATE: ConnState = { connected: true, everConnected: true };
+const noSubscribe = () => () => undefined;
+
 export function useConnection(): ConnState {
+  const demo = activeDemo() !== null;
   return useSyncExternalStore(
-    subscribe,
-    () => state,
-    () => state,
+    demo ? noSubscribe : subscribe,
+    () => (demo ? DEMO_STATE : state),
+    () => (demo ? DEMO_STATE : state),
   );
 }
 

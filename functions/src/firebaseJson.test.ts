@@ -26,7 +26,8 @@ describe("firebase.json", () => {
     expect(h["Strict-Transport-Security"]).toMatch(/max-age=\d+/);
     expect(h["X-Content-Type-Options"]).toBe("nosniff");
     expect(h["Referrer-Policy"]).toBe("strict-origin-when-cross-origin");
-    expect(h["X-Frame-Options"]).toBe("DENY");
+    // SAMEORIGIN: other sites still cannot frame the app; the /demo test page frames its own pages
+    expect(h["X-Frame-Options"]).toBe("SAMEORIGIN");
     expect(h["Permissions-Policy"]).toBe("camera=(), microphone=(), geolocation=(), payment=()");
     expect(h["Permissions-Policy"]).not.toMatch(/wake-lock/);
     // CSP starts report-only; COOP is not set (it would break signInWithPopup)
@@ -35,11 +36,11 @@ describe("firebase.json", () => {
     const csp = h["Content-Security-Policy-Report-Only"];
     for (const part of [
       "default-src 'self'",
-      "frame-ancestors 'none'",
+      "frame-ancestors 'self'",
       "wss://*.firebasedatabase.app",
       "https://*.cloudfunctions.net",
       "https://content-firebaseappcheck.googleapis.com",
-      "frame-src https://*.firebaseapp.com https://www.google.com",
+      "frame-src 'self' https://*.firebaseapp.com https://www.google.com",
       "font-src https://fonts.gstatic.com",
     ]) {
       expect(csp).toContain(part);

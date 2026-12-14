@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { onDisconnect, onValue, ref, remove, set } from "firebase/database";
 import { db } from "../firebase";
 import { paths } from "./paths";
+import { activeDemo } from "../demo/active";
 
 /**
  * Host big screen: keeps games/{pin}/hostOnline = true while this tab is connected. The server
@@ -10,7 +11,8 @@ import { paths } from "./paths";
  */
 export function useHostPresence(pin: string, active: boolean): void {
   useEffect(() => {
-    if (!active) return;
+    // the demo room keeps hostOnline = true itself
+    if (!active || activeDemo()) return;
     const node = ref(db, paths.hostOnline(pin));
     const unsubscribe = onValue(ref(db, ".info/connected"), (snap) => {
       if (snap.val() !== true) return;

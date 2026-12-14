@@ -21,6 +21,7 @@ import type {
 import { auth, db } from "../firebase";
 import { paths } from "./paths";
 import { subscribeWithRetry } from "./resilient";
+import { activeDemo } from "../demo/active";
 
 /** Before re-subscribing a cancelled listener: wait for auth, then refresh the (maybe expired) token. */
 async function reauth(): Promise<void> {
@@ -30,8 +31,9 @@ async function reauth(): Promise<void> {
 
 /** Signed-in uid (any provider), or null; does not sign anybody in. */
 function useAuthUid(): string | null {
-  const [uid, setUid] = useState<string | null>(auth.currentUser?.uid ?? null);
-  useEffect(() => onAuthStateChanged(auth, (u) => setUid(u?.uid ?? null)), []);
+  const demo = activeDemo();
+  const [uid, setUid] = useState<string | null>(demo ? demo.uid : (auth.currentUser?.uid ?? null));
+  useEffect(() => (demo ? undefined : onAuthStateChanged(auth, (u) => setUid(u?.uid ?? null))), [demo]);
   return uid;
 }
 
@@ -47,6 +49,8 @@ function useRtdbValue<T>(path: string | null): T | null | undefined {
   const [value, setValue] = useState<{ key: string | null; v: T | null | undefined }>({ key, v: undefined });
   useEffect(() => {
     if (!key || !path) return;
+    const demo = activeDemo();
+    if (demo) return demo.subscribe(path, (v) => setValue({ key, v: v as T | null }));
     return subscribeWithRetry<T | null>({
       subscribe: (onData, onCancel) =>
         onValue(ref(db, path), (snap) => onData(snap.exists() ? (snap.val() as T) : null), onCancel),
@@ -60,14 +64,15 @@ function useRtdbValue<T>(path: string | null): T | null | undefined {
 
 /** Current uid; signs in anonymously if nobody is signed in. */
 export function usePlayerUid(): string | null {
-  const [uid, setUid] = useState<string | null>(auth.currentUser?.uid ?? null);
+  const demo = activeDemo();
+  const [uid, setUid] = useState<string | null>(demo ? demo.uid : (auth.currentUser?.uid ?? null));
   useEffect(
     () =>
-      onAuthStateChanged(auth, (u) => {
+      demo ? undefined : onAuthStateChanged(auth, (u) => {
         if (u) setUid(u.uid);
         else void signInAnonymously(auth).catch(() => setUid(null));
       }),
-    [],
+    [demo],
   );
   return uid;
 }
@@ -107,8 +112,13 @@ export function useQuestionOptions(pin: string, qIndex: number, openAt: number |
     if (!key) return;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    const demo = activeDemo();
+    const read = () =>
+      demo
+        ? Promise.resolve({ exists: () => demo.read(paths.options(pin, qIndex)) !== null, val: () => demo.read(paths.options(pin, qIndex)) })
+        : get(ref(db, paths.options(pin, qIndex)));
     const attempt = (n: number) => {
-      get(ref(db, paths.options(pin, qIndex))).then(
+      read().then(
         (snap) => {
           if (cancelled) return;
           if (snap.exists()) setValue({ key, v: snap.val() as string[] });
