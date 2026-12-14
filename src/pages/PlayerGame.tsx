@@ -32,6 +32,7 @@ import { DoubleBadge } from "../components/DoubleBadge";
 import { Leaderboard as LeaderboardList, isHotStreak } from "../components/Leaderboard";
 import { Confetti } from "../components/Confetti";
 import { Snowfall } from "../components/Snowfall";
+import { Garland } from "../components/Garland";
 import { useGameTheme } from "../theme/useGameTheme";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { club } from "../club.config";
@@ -177,6 +178,7 @@ export function PlayerGame() {
   return (
     <Layout
       offline={lost}
+      badge={look.badge && t(look.badge)}
       aside={
         state?.phase === "lobby" ? (
           <span className="chip">{t("join.pinChip", { pin })}</span>
@@ -186,7 +188,12 @@ export function PlayerGame() {
       }
     >
       <section className="player">
-        {look.decor === "snow" && <Snowfall variant="phone" />}
+        {look.decor === "snow" && (
+        <>
+          <Snowfall variant="phone" />
+          <Garland variant="phone" />
+        </>
+      )}
         {hostAway && !lost && (
           <p className="host-away" role="status">
             {t("player.hostAway")}

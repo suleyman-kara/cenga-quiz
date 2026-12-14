@@ -839,6 +839,7 @@ describe("HostGame: quiz theme", () => {
     const { container } = renderHost();
     expect(document.documentElement.dataset.theme).toBeUndefined();
     expect(container.querySelector(".snowfall")).toBeNull();
+    expect(container.querySelector(".garland")).toBeNull();
   });
 
   it("newyear: themes the page and snows on the stage; leaving restores the club look", () => {
@@ -846,6 +847,7 @@ describe("HostGame: quiz theme", () => {
     const { container, unmount } = renderHost();
     expect(document.documentElement.dataset.theme).toBe("newyear");
     expect(container.querySelector(".snowfall")).toHaveAttribute("aria-hidden", "true");
+    expect(container.querySelector(".garland--stage")).not.toBeNull();
     unmount();
     expect(document.documentElement.dataset.theme).toBeUndefined();
     expect(document.documentElement.style.getPropertyValue("--choice-0")).toBe(club.choices[0].color);

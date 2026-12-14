@@ -752,6 +752,7 @@ describe("PlayerGame: quiz theme", () => {
     const { container } = renderPlay();
     expect(document.documentElement.dataset.theme).toBeUndefined();
     expect(container.querySelector(".snowfall")).toBeNull();
+    expect(container.querySelector(".garland")).toBeNull();
   });
 
   it("newyear: the lobby is already themed with light phone snow", () => {
@@ -759,6 +760,7 @@ describe("PlayerGame: quiz theme", () => {
     const { container, unmount } = renderPlay();
     expect(document.documentElement.dataset.theme).toBe("newyear");
     expect(container.querySelector(".snowfall--phone")).not.toBeNull();
+    expect(container.querySelector(".garland--phone")).not.toBeNull();
     unmount();
     expect(document.documentElement.dataset.theme).toBeUndefined();
   });

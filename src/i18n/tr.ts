@@ -105,6 +105,7 @@ export const tr: Messages = {
   "editor.themeHint": "Sunum ekranı ve telefonlar bu temayla açılır.",
   "theme.default": "Kulüp teması",
   "theme.newyear": "Yılbaşı",
+  "theme.newyear.badge": "Yılbaşı Özel",
   "editor.question": "{n}. soru",
   "editor.text": "Soru metni",
   "editor.option": "{n}. şık",

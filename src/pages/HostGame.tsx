@@ -36,6 +36,7 @@ import { Podium } from "../components/Podium";
 import { Confetti } from "../components/Confetti";
 import { StageBackdrop } from "../components/StageBackdrop";
 import { Snowfall } from "../components/Snowfall";
+import { Garland } from "../components/Garland";
 import { useGameTheme } from "../theme/useGameTheme";
 import { choiceForId, someoneCorrect, tiltForId } from "../host/stageMoments";
 import { JoinQr, joinUrl } from "../components/JoinQr";
@@ -368,6 +369,7 @@ function BigScreen({ pin }: { pin: string }) {
     <Layout
       variant="stage"
       showLogo={!ended}
+      badge={look.badge && t(look.badge)}
       offline={lost}
       aside={
         !ended && state ? (
@@ -404,7 +406,12 @@ function BigScreen({ pin }: { pin: string }) {
       }
     >
       <StageBackdrop phase={state?.phase} />
-      {look.decor === "snow" && <Snowfall variant="stage" />}
+      {look.decor === "snow" && (
+        <>
+          <Snowfall variant="stage" />
+          <Garland variant="stage" />
+        </>
+      )}
       <div className="stage">
         {computing && (
           <p className="stage__computing" role="status">
