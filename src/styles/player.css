@@ -1808,6 +1808,25 @@
   font-size: var(--fs-lg);
 }
 
+/* ---------- yılbaşı teması: şıkların üstünde kar ---------- */
+:root[data-theme="newyear"] .choice-btn {
+  position: relative;
+}
+
+:root[data-theme="newyear"] .choice-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 12'%3E%3Cpath d='M0 0h40v5c-4 0-5 5-9 5s-4-4-8-4-5 5-10 5-4-6-8-6c-2 0-4 1-5 1z' fill='%23fff'/%3E%3C/svg%3E") left top / 40px 10px repeat-x;
+  opacity: 0.95;
+  pointer-events: none;
+}
+
 /* ---------- editör: tema seçimi ---------- */
 .theme-picker__options {
   display: flex;
