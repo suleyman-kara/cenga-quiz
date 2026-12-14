@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, it } from "vitest";
 import { assertFails, assertSucceeds, type RulesTestEnvironment, type TokenOptions } from "@firebase/rules-unit-testing";
 import {
+  deleteField,
   addDoc,
   collection,
   deleteDoc,
@@ -164,8 +165,19 @@ describe("Firestore: quizzes", () => {
     ["no questions", { questions: [] }],
     ["questions not a list", { questions: { a: 1 } }],
     ["too many questions", { questions: Array.from({ length: 101 }, () => ({ text: "q", options: ["a", "b"], correct: 0 })) }],
+    ["unknown theme", { theme: "halloween" }],
+    ["non-string theme", { theme: 1 }],
   ])("create rejects invalid shape: %s", async (_label, over) => {
     await assertFails(setDoc(doc(hostDb(), "quizzes", "bad"), { ...quiz(HOST_UID), ...over }));
+  });
+  it("create and update accept a known theme", async () => {
+    await assertSucceeds(setDoc(doc(hostDb(), "quizzes", "themed"), quiz(HOST_UID, { theme: "newyear" })));
+    await assertSucceeds(updateDoc(doc(hostDb(), "quizzes", "q1"), { theme: "newyear" }));
+    await assertFails(updateDoc(doc(hostDb(), "quizzes", "q1"), { theme: "halloween" }));
+    await assertSucceeds(updateDoc(doc(hostDb(), "quizzes", "q1"), { theme: "default" }));
+    // back to the club theme: updateQuiz removes the field
+    await assertSucceeds(updateDoc(doc(hostDb(), "quizzes", "q1"), { theme: deleteField() }));
+    await assertFails(updateDoc(doc(hostDb(), "quizzes", "q1"), { theme: null }));
   });
   it("create accepts boundary sizes (title 120, 100 questions)", async () => {
     await assertSucceeds(

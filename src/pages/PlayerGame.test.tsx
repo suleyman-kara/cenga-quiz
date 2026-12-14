@@ -734,3 +734,32 @@ function JoinProbe() {
   return <div>JOIN {useLocation().search}</div>;
 }
 
+
+describe("PlayerGame: quiz theme", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    saveSession({ pin: "123456", name: "Ayşe" });
+    vi.mocked(hooks.useMyPlayer).mockReturnValue({ name: "Ayşe", joinedAt: 1 });
+    vi.mocked(hooks.useBanned).mockReturnValue(null);
+    vi.mocked(hooks.usePlayerUid).mockReturnValue("u1");
+    vi.mocked(hooks.useGameState).mockReturnValue(state("lobby", -1));
+    vi.mocked(hooks.useHostOnline).mockReturnValue(true);
+    conn.lost = false;
+  });
+
+  it("no theme: club look, no snow", () => {
+    vi.mocked(hooks.useMeta).mockReturnValue(undefined);
+    const { container } = renderPlay();
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+    expect(container.querySelector(".snowfall")).toBeNull();
+  });
+
+  it("newyear: the lobby is already themed with light phone snow", () => {
+    vi.mocked(hooks.useMeta).mockReturnValue({ hostUid: "h", quizId: "q", title: "Yılbaşı", createdAt: 0, questionCount: 3, theme: "newyear" });
+    const { container, unmount } = renderPlay();
+    expect(document.documentElement.dataset.theme).toBe("newyear");
+    expect(container.querySelector(".snowfall--phone")).not.toBeNull();
+    unmount();
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+  });
+});

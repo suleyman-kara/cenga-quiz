@@ -32,6 +32,8 @@ import { Loading } from "../components/Loading";
 import { ChoiceShape } from "../components/ChoiceShape";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { club } from "../club.config";
+import { THEME_IDS, type ThemeId } from "../../shared/themes";
+import { themedClub } from "../theme/themes";
 import { t } from "../i18n";
 
 /** /host/quiz/yeni creates a quiz; /host/quiz/:id edits one of the host's own quizzes. */
@@ -225,6 +227,7 @@ function Editor({ id, user }: { id: string; user: HostUser }) {
             value={draft.description}
             onChange={(e) => edit((d) => ({ ...d, description: e.target.value }))}
           />
+          <ThemePicker value={draft.theme} onChange={(theme) => edit((d) => ({ ...d, theme }))} />
         </section>
 
         <PastePanel
@@ -648,5 +651,47 @@ function PastePanel({
         </div>
       )}
     </section>
+  );
+}
+
+/** Theme choice for the quiz: one radio card per theme with a small colour preview. */
+function ThemePicker({ value, onChange }: { value: ThemeId; onChange: (id: ThemeId) => void }) {
+  return (
+    <div className="theme-picker">
+      <span className="field__label" id="quiz-theme-label">
+        {t("editor.theme")}
+      </span>
+      <div
+        className="theme-picker__options"
+        role="radiogroup"
+        aria-labelledby="quiz-theme-label"
+        aria-describedby="quiz-theme-hint"
+      >
+        {THEME_IDS.map((id) => {
+          const look = themedClub(club, id);
+          return (
+            <label key={id} className="theme-picker__option" data-theme-option={id}>
+              <input
+                type="radio"
+                name="quiz-theme"
+                value={id}
+                checked={value === id}
+                onChange={() => onChange(id)}
+              />
+              <span className="theme-picker__preview" style={{ background: look.colors.stage }} aria-hidden="true">
+                {look.choices.map((c) => (
+                  <span key={c.id} className="theme-picker__swatch" style={{ background: c.color }} />
+                ))}
+                {id === "newyear" && <span className="theme-picker__snow">❄</span>}
+              </span>
+              <span className="theme-picker__name">{t(`theme.${id}`)}</span>
+            </label>
+          );
+        })}
+      </div>
+      <p className="field__hint" id="quiz-theme-hint">
+        {t("editor.themeHint")}
+      </p>
+    </div>
   );
 }

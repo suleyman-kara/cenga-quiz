@@ -22,6 +22,11 @@
       "description": "İsteğe bağlı kısa açıklama.",
       "maxLength": 500
     },
+    "theme": {
+      "type": ["string", "null"],
+      "description": "Görsel tema. Yoksa ya da 'default' ise kulübün kendi görünümü kullanılır. Liste: shared/themes.ts (THEME_IDS).",
+      "enum": ["default", "newyear", null]
+    },
     "questions": {
       "type": "array",
       "description": "Sorular, gösterilecekleri sırayla.",

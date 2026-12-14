@@ -109,6 +109,8 @@ a {
 
 /* Phone screens: a soft brand wash from the top so the page never feels empty. */
 .layout--app {
+  /* the fixed theme decoration (Snowfall, z-index -1) sits above this element's own background */
+  isolation: isolate;
   background:
     radial-gradient(120% 60% at 50% -10%, var(--primary-wash) 0%, transparent 70%),
     var(--color-background);
@@ -577,4 +579,62 @@ a {
 
 .editor-q__upload {
   align-self: flex-start;
+}
+
+/* ---------- tema: yılbaşı karı (Snowfall) ---------- */
+.snowfall {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  --snow: #ffffff;
+}
+
+/* light phone background: icy blue flakes so the snow is visible */
+.snowfall--phone {
+  --snow: #7fa6d6;
+}
+
+.snowfall__flake {
+  position: absolute;
+  top: -20px;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--snow);
+  opacity: var(--o);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--snow) 60%, transparent);
+  animation: snow-fall var(--dur) linear var(--delay) infinite;
+  will-change: transform;
+}
+
+@keyframes snow-fall {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(var(--drift), calc(100vh + 40px), 0);
+  }
+}
+
+/* still: scattered over the screen instead of falling */
+.snowfall--still .snowfall__flake {
+  animation: none;
+  top: var(--y);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowfall__flake {
+    animation: none;
+    top: var(--y);
+  }
+}
+
+/* yılbaşı teması: telefonda hafif buzlu zemin */
+:root[data-theme="newyear"] .layout--app {
+  background:
+    radial-gradient(120% 60% at 50% -10%, var(--primary-wash) 0%, transparent 70%),
+    linear-gradient(180deg, #e6eef8, var(--color-background) 65%);
 }

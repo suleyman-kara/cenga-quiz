@@ -1807,3 +1807,62 @@
   font-weight: 700;
   font-size: var(--fs-lg);
 }
+
+/* ---------- editör: tema seçimi ---------- */
+.theme-picker__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.theme-picker__option {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border: 2px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  cursor: pointer;
+  min-width: 11rem;
+}
+
+.theme-picker__option:has(input:checked) {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 20%, transparent);
+}
+
+.theme-picker__option:has(input:focus-visible) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.theme-picker__preview {
+  grid-column: 1 / -1;
+  position: relative;
+  display: flex;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 8px;
+}
+
+.theme-picker__swatch {
+  flex: 1;
+  height: 18px;
+  border-radius: 4px;
+}
+
+.theme-picker__snow {
+  position: absolute;
+  right: 6px;
+  top: -10px;
+  font-size: 1.1rem;
+  color: #fff;
+  text-shadow: 0 0 4px #0b1d3a;
+}
+
+.theme-picker__name {
+  font-weight: 600;
+}

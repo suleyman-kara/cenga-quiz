@@ -9,11 +9,13 @@
  */
 import { QUIZ_LIMITS } from "../../shared/quizValidate";
 import type { Quiz } from "../../shared/types";
+import { DEFAULT_THEME } from "../../shared/themes";
 
 /** Pretty JSON with a fixed key order; blank optional fields are left out. */
 export function quizToJson(quiz: Quiz): string {
   const out: Record<string, unknown> = { title: quiz.title };
   if (quiz.description) out.description = quiz.description;
+  if (quiz.theme && quiz.theme !== DEFAULT_THEME) out.theme = quiz.theme;
   out.questions = quiz.questions.map((q) => {
     const item: Record<string, unknown> = { text: q.text, options: [...q.options], correct: q.correct };
     if (q.seconds !== undefined && q.seconds !== null) item.seconds = q.seconds;

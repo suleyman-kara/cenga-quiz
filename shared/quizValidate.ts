@@ -1,5 +1,6 @@
 /** Quiz authoring validation. Pure: used by the editor (client) and Cloud Functions (createGame). */
 import type { Quiz, QuizQuestion } from "./types";
+import { DEFAULT_THEME, THEME_IDS, isThemeId, type ThemeId } from "./themes";
 
 export const QUIZ_LIMITS = {
   titleMax: 120,
@@ -135,6 +136,13 @@ export function validateQuiz(input: unknown): Result {
   const title = reqString(input.title, "title", L.titleMax, errors);
   const description = optString(input.description, "description", L.descriptionMax, errors);
 
+  let theme: ThemeId | undefined;
+  const rawTheme = optString(input.theme, "theme", 40, errors);
+  if (rawTheme !== undefined) {
+    if (!isThemeId(rawTheme)) errors.push(`theme: şunlardan biri olmalı: ${THEME_IDS.join(", ")}`);
+    else if (rawTheme !== DEFAULT_THEME) theme = rawTheme;
+  }
+
   const questions: QuizQuestion[] = [];
   const rawQs = input.questions;
   if (!Array.isArray(rawQs)) {
@@ -151,6 +159,7 @@ export function validateQuiz(input: unknown): Result {
   if (errors.length > 0 || title === undefined) return { ok: false, errors };
   const quiz: Quiz = { title, questions };
   if (description !== undefined) quiz.description = description;
+  if (theme !== undefined) quiz.theme = theme;
   return { ok: true, quiz };
 }
 

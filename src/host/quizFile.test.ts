@@ -24,6 +24,14 @@ describe("quizToJson", () => {
     expect(validateQuiz(parsed)).toEqual({ ok: true, quiz });
   });
 
+  it("keeps the theme, after the description and before the questions", () => {
+    const themed = { ...quiz, theme: "newyear" as const };
+    const parsed = JSON.parse(quizToJson(themed));
+    expect(schemaValid(parsed)).toBe(true);
+    expect(validateQuiz(parsed)).toEqual({ ok: true, quiz: themed });
+    expect(Object.keys(parsed).indexOf("theme")).toBe(Object.keys(parsed).indexOf("questions") - 1);
+  });
+
   it("has no $schema reference, stable key order and a trailing newline", () => {
     const json = quizToJson({
       questions: [{ imageUrl: undefined, correct: 0, options: ["a", "b"], text: "S" }],

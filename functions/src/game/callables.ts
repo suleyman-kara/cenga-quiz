@@ -61,6 +61,7 @@ export async function createGame(auth: AuthLike | undefined, data: unknown): Res
     createdAt: now,
     questionCount: v.quiz.questions.length,
   };
+  if (v.quiz.theme) meta.theme = v.quiz.theme;
   const db = await database();
   const pin = await allocatePin(async (candidate) => {
     const res = await db

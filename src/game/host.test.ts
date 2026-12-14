@@ -8,9 +8,9 @@ import {
   signInWithEmailAndPassword,
   signOut as fbSignOut,
 } from "firebase/auth";
-import { getDoc } from "firebase/firestore";
+import { deleteField, getDoc, updateDoc } from "firebase/firestore";
 import { checkHostEmail } from "../firebase";
-import { useHostAuth } from "./host";
+import { loadQuiz, updateQuiz, useHostAuth } from "./host";
 
 type FakeUser = {
   uid: string;
@@ -188,5 +188,24 @@ describe("useHostAuth (email + password)", () => {
     const { result } = await setup(makeUser());
     await act(() => result.current.signOut());
     expect(fbSignOut).toHaveBeenCalledWith(fakeAuth);
+  });
+});
+
+describe("quiz documents: theme", () => {
+  const qs = [{ text: "S", options: ["a", "b"], correct: 0 }];
+
+  it("loadQuiz keeps a stored theme", async () => {
+    vi.mocked(getDoc).mockResolvedValue({ exists: () => true, data: () => ({ title: "T", theme: "newyear", questions: qs }) } as never);
+    expect(await loadQuiz("q1")).toEqual({ title: "T", theme: "newyear", questions: qs });
+  });
+
+  it("updateQuiz writes the theme, and removes it for the club theme", async () => {
+    const DEL = { deleted: true };
+    vi.mocked(deleteField).mockReturnValue(DEL as never);
+    vi.mocked(updateDoc).mockReset();
+    await updateQuiz("q1", { title: "T", theme: "newyear", questions: qs });
+    expect(vi.mocked(updateDoc).mock.calls[0][1]).toMatchObject({ theme: "newyear" });
+    await updateQuiz("q1", { title: "T", questions: qs });
+    expect(vi.mocked(updateDoc).mock.calls[1][1]).toMatchObject({ theme: DEL });
   });
 });

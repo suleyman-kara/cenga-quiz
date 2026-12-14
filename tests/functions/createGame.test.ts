@@ -67,6 +67,7 @@ describe("createGame", () => {
     const meta = await readRoom<GameMeta>(pin, "meta");
     expect(meta).toMatchObject({ hostUid: h.uid, quizId: "q1", title: testQuiz.title, questionCount: 3 });
     expect(meta.createdAt).toBeGreaterThan(0);
+    expect(meta.theme).toBeUndefined();
     const state = await readRoom<GameState>(pin, "state");
     expect(state).toMatchObject({ phase: "lobby", qIndex: -1, startedAt: 0, endsAt: 0 });
     expect(await readRoom(pin, "question")).toBeNull();
@@ -74,6 +75,16 @@ describe("createGame", () => {
     const live = (await adminFs().doc(`liveGames/${pin}`).get()).data() as LiveGameDoc;
     expect(live).toMatchObject({ pin, hostUid: h.uid, quizId: "q1" });
     expect(live.quiz.questions[0].correct).toBe(1);
+  });
+
+  it("copies the quiz theme into RTDB meta (and the liveGames snapshot)", async () => {
+    await allowHost("host@example.com");
+    const h = await signInGoogle("host1", "host@example.com");
+    await saveQuiz("themed", h.uid, { ...testQuiz, theme: "newyear" });
+    const { pin } = await h.call("createGame", { quizId: "themed" });
+    expect((await readRoom<GameMeta>(pin, "meta")).theme).toBe("newyear");
+    const live = (await adminFs().doc(`liveGames/${pin}`).get()).data() as LiveGameDoc;
+    expect(live.quiz.theme).toBe("newyear");
   });
 
   it("two games get different PINs", async () => {

@@ -124,6 +124,34 @@ describe("QuizEditor", () => {
     expect(saveQuiz).not.toHaveBeenCalled();
   });
 
+  it("theme: defaults to the club theme; choosing New Year saves it", async () => {
+    renderEditor("yeni");
+    const group = screen.getByRole("radiogroup", { name: t("editor.theme") });
+    expect(within(group).getByRole("radio", { name: new RegExp(t("theme.default")) })).toBeChecked();
+    await userEvent.click(within(group).getByRole("radio", { name: new RegExp(t("theme.newyear")) }));
+    await userEvent.type(screen.getByLabelText(t("editor.title")), "Yılbaşı Quiz");
+    await userEvent.type(within(q1()).getByLabelText(t("editor.text")), "Kar?");
+    await userEvent.type(within(q1()).getByLabelText(t("editor.option", { n: 1 })), "Beyaz");
+    await userEvent.type(within(q1()).getByLabelText(t("editor.option", { n: 2 })), "Siyah");
+    await userEvent.click(screen.getByRole("button", { name: t("editor.save") }));
+    expect(saveQuiz).toHaveBeenCalledWith("h1", {
+      title: "Yılbaşı Quiz",
+      theme: "newyear",
+      questions: [{ text: "Kar?", options: ["Beyaz", "Siyah"], correct: 0 }],
+    });
+  });
+
+  it("theme: an existing New Year quiz shows it selected and can go back to the club theme", async () => {
+    vi.mocked(loadQuiz).mockResolvedValue({ title: "Yılbaşı", theme: "newyear", questions: [{ text: "S", options: ["a", "b"], correct: 0 }] });
+    renderEditor("quiz1");
+    const ny = await screen.findByRole("radio", { name: new RegExp(t("theme.newyear")) });
+    expect(ny).toBeChecked();
+    await userEvent.click(screen.getByRole("radio", { name: new RegExp(t("theme.default")) }));
+    await userEvent.click(screen.getByRole("button", { name: t("editor.save") }));
+    await waitFor(() => expect(updateQuiz).toHaveBeenCalled());
+    expect(updateQuiz).toHaveBeenCalledWith("quiz1", { title: "Yılbaşı", questions: [{ text: "S", options: ["a", "b"], correct: 0 }] });
+  });
+
   it("unknown quiz: shows not found", async () => {
     vi.mocked(loadQuiz).mockResolvedValue(null);
     renderEditor("nope");

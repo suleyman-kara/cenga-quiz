@@ -67,6 +67,11 @@ describe("quiz.schema.json — örnek quizler", () => {
 const cases: [string, unknown, boolean][] = [
   ["en küçük geçerli quiz", quiz(), true],
   ["açıklama + süre + görsel", quiz({ description: "x", questions: [q({ seconds: 20, imageUrl: "https://a.b/c.png" })] }), true],
+  ["yılbaşı teması", quiz({ theme: "newyear" }), true],
+  ["varsayılan tema", quiz({ theme: "default" }), true],
+  ["tema null", quiz({ theme: null }), true],
+  ["bilinmeyen tema", quiz({ theme: "cadılar" }), false],
+  ["tema sayı", quiz({ theme: 1 }), false],
   ["başlık sınırda", quiz({ title: str(L.titleMax) }), true],
   ["başlık uzun", quiz({ title: str(L.titleMax + 1) }), false],
   ["başlık boş", quiz({ title: "" }), false],

@@ -87,6 +87,19 @@ describe("validateQuiz — valid input", () => {
     expect(Object.keys(res.questions[0]).sort()).toEqual(["correct", "options", "text"]);
   });
 
+  it("keeps a known theme, omits the default and blank/null theme", () => {
+    expect(okQuiz(quiz({ theme: "newyear" })).theme).toBe("newyear");
+    expect(okQuiz(quiz({ theme: " newyear " })).theme).toBe("newyear");
+    for (const theme of ["default", "", "  ", null, undefined]) {
+      expect("theme" in okQuiz(quiz({ theme }))).toBe(false);
+    }
+  });
+
+  it("rejects an unknown or non-string theme", () => {
+    expect(errorsOf(quiz({ theme: "halloween" }))[0]).toMatch(/^theme:/);
+    expect(errorsOf(quiz({ theme: 3 }))[0]).toMatch(/^theme:/);
+  });
+
   it("drops empty/whitespace description and imageUrl, and null/undefined optional fields", () => {
     const res = okQuiz(
       quiz({ description: "   ", questions: [q({ imageUrl: "  ", seconds: null }), q({ seconds: undefined, imageUrl: null })] }),
