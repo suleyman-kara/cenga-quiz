@@ -52,7 +52,7 @@ canlı quiz sistemi.
   oyuncu çıkarma.
 - **Kulübe özel görünüm:** Ad, logo, renkler, fontlar, şık şekilleri ve final
   ekranı tek bir dosyada (`src/club.config.ts`).
-- **Lobi güvenliği:** Takma ad filtresi, en fazla 300 oyuncu (ayarlanabilir).
+- **Lobi güvenliği:** Takma ad filtresi, en fazla 100 oyuncu (ayarlanabilir).
 - **Canlı kontrol:** Soru sırasında duraklat / devam, +15 saniye ve hatalı soruyu
   puanlamadan atlama. Klavye ve sunum kumandasıyla yönetim (Space, R, P).
 - **Test sayfası (`/demo`):** Gerçek sunum ekranı ve telefon, sahte oyuncularla ve gerçek oyun
