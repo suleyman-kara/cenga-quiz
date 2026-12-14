@@ -199,7 +199,9 @@ export const club: ClubConfig = {
     // +40, +70, +90, +100: her adımda artış 10 azalır; soru başına en fazla 1000 + 100 = 1100
     streakBonus: { enabled: true, steps: [40, 70, 90, 100] },
     leaderboardSize: 10,
-    maxPlayers: 300,
+    // Firebase IP başına saatte 100 yeni hesaba izin verir (docs/operasyon.md §2); kampüs Wi-Fi'ında
+    // herkes aynı IP'den çıktığı için sınır bu kotayla aynı tutuldu.
+    maxPlayers: 100,
     abandonedAfterHours: 6,
     leadInMs: 3000,
     doublePointsLastN: 3,
