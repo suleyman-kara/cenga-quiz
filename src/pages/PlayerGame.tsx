@@ -406,6 +406,7 @@ function QuestionView({
         {leadIn ? "" : announcement(secs)}
       </span>
       <h1 className="player-question__text">{question.text}</h1>
+      {question.imageUrl && <QuestionImage key={question.imageUrl} url={question.imageUrl} big={leadIn} />}
       {leadIn ? (
         <div className="getready" role="status">
           <p className="getready__title">{t("player.getReady")}</p>
@@ -472,6 +473,67 @@ function QuestionView({
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * The question's image on the phone, so players can answer without the big screen.
+ * Big during the "get ready" lead-in (no options yet), small while answering so the options fit.
+ * A tap opens it full screen (the countdown keeps running); a broken link hides it.
+ */
+function QuestionImage({ url, big }: { url: string; big: boolean }) {
+  const [failed, setFailed] = useState(false);
+  const [open, setOpen] = useState(false);
+  if (failed) return null;
+  return (
+    <>
+      <button
+        type="button"
+        className="player-question__img"
+        data-big={big || undefined}
+        aria-label={t("player.imageZoom")}
+        onClick={() => setOpen(true)}
+      >
+        <img src={url} alt="" onError={() => setFailed(true)} />
+        <svg className="player-question__zoom" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6" />
+        </svg>
+      </button>
+      {open && <ImageZoom url={url} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+/** Full-screen image: one big button, so a tap anywhere (or Escape) closes it. */
+function ImageZoom({ url, onClose }: { url: string; onClose: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+    return () => {
+      if (opener?.isConnected) opener.focus();
+    };
+  }, []);
+  return (
+    <div
+      className="img-zoom"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t("player.imageZoomed")}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          onClose();
+        }
+      }}
+    >
+      <button ref={closeRef} type="button" className="img-zoom__btn" aria-label={t("player.imageClose")} onClick={onClose}>
+        <img src={url} alt="" />
+        <svg className="img-zoom__x" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
     </div>
   );
 }
