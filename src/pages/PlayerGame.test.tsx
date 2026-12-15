@@ -675,8 +675,65 @@ describe("PlayerGame", () => {
     });
   });
 
+  describe("question image on the phone", () => {
+    const url = "https://example.com/soru.png";
+    const imageButton = () => screen.queryByRole("button", { name: t("player.imageZoom") });
+
+    beforeEach(() => {
+      vi.mocked(hooks.useGameState).mockReturnValue(state("question"));
+      vi.mocked(hooks.useQuestion).mockReturnValue({ ...question, imageUrl: url });
+    });
+
+    it("no image: nothing extra on the screen", () => {
+      vi.mocked(hooks.useQuestion).mockReturnValue(question);
+      renderPlay();
+      expect(imageButton()).not.toBeInTheDocument();
+      expect(document.querySelector(".player-question img")).toBeNull();
+    });
+
+    it("while answering: shows the image small, next to the options", () => {
+      renderPlay();
+      const btn = imageButton()!;
+      expect(btn.querySelector("img")).toHaveAttribute("src", url);
+      expect(btn).not.toHaveAttribute("data-big");
+      expect(screen.getByRole("button", { name: /Ankara/ })).toBeInTheDocument();
+    });
+
+    it("during the get-ready lead-in: shows the image big", () => {
+      vi.mocked(hooks.useServerNow).mockReturnValue(500);
+      renderPlay();
+      expect(imageButton()).toHaveAttribute("data-big", "true");
+    });
+
+    it("a broken link hides the image, the question still works", () => {
+      renderPlay();
+      act(() => {
+        imageButton()!.querySelector("img")!.dispatchEvent(new Event("error"));
+      });
+      expect(imageButton()).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Ankara/ })).toBeEnabled();
+    });
+
+    it("tap opens it full screen; a tap or Escape closes it", async () => {
+      const user = userEvent.setup();
+      renderPlay();
+      await user.click(imageButton()!);
+      const dialog = screen.getByRole("dialog", { name: t("player.imageZoomed") });
+      const close = within(dialog).getByRole("button", { name: t("player.imageClose") });
+      expect(close).toHaveFocus();
+      expect(close.querySelector("img")).toHaveAttribute("src", url);
+      await user.click(close);
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(imageButton()).toHaveFocus();
+
+      await user.click(imageButton()!);
+      await user.keyboard("{Escape}");
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+  });
+
   describe("lobby", () => {
-    const meta = (p: Record<string, unknown> = {}) => ({ hostUid: "h", quizId: "q", title: "T", createdAt: 0, questionCount: 3, ...p });
+    const meta =(p: Record<string, unknown> = {}) => ({ hostUid: "h", quizId: "q", title: "T", createdAt: 0, questionCount: 3, ...p });
 
     it("shows how many players joined so far", () => {
       vi.mocked(hooks.useMeta).mockReturnValue(meta({ playerCount: 37 }));

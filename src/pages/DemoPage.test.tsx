@@ -24,7 +24,9 @@ vi.mock("../host/audioEngine", () => ({
   }),
 }));
 
-import { DemoPage } from "./DemoPage";
+import { DEMO_IMAGE_URL, DEMO_QUIZ, DemoPage } from "./DemoPage";
+import { existsSync } from "node:fs";
+import sample from "../../quizzes/ornek.json";
 
 const t = (k: Parameters<typeof translate>[1], v?: Record<string, string | number>) => translate(club.locale, k, v);
 const w = window as unknown as Record<string, { read: (p: string) => unknown } | undefined>;
@@ -35,6 +37,15 @@ afterEach(() => {
 });
 
 describe("DemoPage (test page)", () => {
+  it("plays the sample quiz with exactly one picture question, served from public/", () => {
+    expect(DEMO_QUIZ.questions).toHaveLength(sample.questions.length);
+    const withImage = DEMO_QUIZ.questions.filter((q) => q.imageUrl);
+    expect(withImage).toHaveLength(1);
+    expect(withImage[0].imageUrl).toBe(DEMO_IMAGE_URL);
+    expect(existsSync(`public${DEMO_IMAGE_URL}`)).toBe(true);
+    expect(sample.questions.some((q) => "imageUrl" in q)).toBe(false);
+  });
+
   it("runs a demo game and shows the real stage and phone pages in frames", () => {
     const { unmount } = renderDemo();
     expect(w[DEMO_GLOBAL]).toBeDefined();

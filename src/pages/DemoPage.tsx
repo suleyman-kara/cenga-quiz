@@ -15,6 +15,18 @@ import { t, type MessageKey } from "../i18n";
 import { en } from "../i18n/en";
 import sample from "../../quizzes/ornek.json";
 
+/** Demo-only image for the planets question, so the phone's question image can be tried too. */
+export const DEMO_IMAGE_URL = "/demo-gorsel.svg";
+const DEMO_IMAGE_QUESTION = 2;
+
+/** The sample quiz plus one picture question (sample files only take https:// images). */
+export const DEMO_QUIZ: Quiz = {
+  ...(sample as unknown as Quiz),
+  questions: (sample as unknown as Quiz).questions.map((q, i) =>
+    i === DEMO_IMAGE_QUESTION ? { ...q, imageUrl: DEMO_IMAGE_URL } : q,
+  ),
+};
+
 const STAGE = { w: 1280, h: 720 };
 const PHONE = { w: 390, h: 780 };
 
@@ -48,7 +60,7 @@ export function DemoPage() {
   useLayoutEffect(() => {
     const s = settings.current;
     const count = Math.max(0, Math.min(MAX_BOTS, Math.floor(Number(s.bots)) || 0));
-    const g = createDemoGame({ quiz: sample as unknown as Quiz, theme: s.theme, bots: count, seconds: s.short ? 8 : undefined });
+    const g = createDemoGame({ quiz: DEMO_QUIZ, theme: s.theme, bots: count, seconds: s.short ? 8 : undefined });
     (window as DemoWindow)[DEMO_GLOBAL] = g;
     clearSession(DEMO_PIN); // the phone starts on the join page every run
     setGame(g);

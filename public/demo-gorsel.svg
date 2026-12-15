@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
+  <rect width="640" height="400" fill="#0B1D3A"/>
+  <g fill="#fff" opacity=".7">
+    <circle cx="60" cy="50" r="2"/><circle cx="150" cy="320" r="1.5"/><circle cx="580" cy="70" r="2"/>
+    <circle cx="520" cy="340" r="1.5"/><circle cx="90" cy="230" r="1.5"/><circle cx="610" cy="210" r="2"/>
+    <circle cx="250" cy="40" r="1.5"/><circle cx="420" cy="370" r="2"/>
+  </g>
+  <circle cx="200" cy="200" r="34" fill="#C9A26B"/>
+  <circle cx="330" cy="210" r="22" fill="#4C8DF0"/>
+  <g>
+    <clipPath id="p"><circle cx="470" cy="190" r="90"/></clipPath>
+    <circle cx="470" cy="190" r="90" fill="#D9A066"/>
+    <g clip-path="url(#p)">
+      <rect x="370" y="130" width="200" height="18" fill="#B5703D"/>
+      <rect x="370" y="168" width="200" height="12" fill="#EDD3A8"/>
+      <rect x="370" y="205" width="200" height="22" fill="#A85F33"/>
+      <rect x="370" y="245" width="200" height="10" fill="#EDD3A8"/>
+      <ellipse cx="500" cy="225" rx="18" ry="11" fill="#C0392B"/>
+    </g>
+  </g>
+</svg>
