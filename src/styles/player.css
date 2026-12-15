@@ -350,16 +350,20 @@
 
 /* a fixed box (not the picture's own size): the options do not jump when it loads, and
    pictures without an intrinsic size (SVG) still show */
+/* svh = the height with the browser bars showing (vh on iOS is the height without them);
+   the vh line is the fallback for browsers without svh. The px caps keep tall phones sensible. */
 .player-question__img img {
   display: block;
   width: 100%;
-  height: 18vh;
+  height: 16vh;
+  height: min(16svh, 140px);
   object-fit: contain;
   transition: height 0.3s var(--ease-out);
 }
 
 .player-question__img[data-big] img {
-  height: 40vh;
+  height: 34vh;
+  height: min(34svh, 300px);
 }
 
 .player-question__zoom,
@@ -385,7 +389,8 @@
 .img-zoom {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  /* below the connection banner (50): a zoomed player still sees "offline" */
+  z-index: 45;
   background: color-mix(in srgb, black 90%, transparent);
   animation: confirm-fade 0.15s ease-out;
 }
@@ -2076,4 +2081,22 @@
 
 .demo__row .field__label {
   min-width: 5rem;
+}
+
+/* short screens (360x640 with the browser bars is ~560px tall): the four options come first.
+   Last in the file so it wins over the option and image rules above.
+   Options are 120px tall elsewhere; here 96px, so four of them fit without scrolling. */
+@media (max-height: 640px) {
+  .player-question__img img {
+    height: 11vh;
+    height: min(11svh, 90px);
+  }
+
+  .choice-grid {
+    grid-auto-rows: minmax(96px, 1fr);
+  }
+
+  .choice-btn {
+    min-height: 96px;
+  }
 }
