@@ -485,6 +485,10 @@ function QuestionView({
 function QuestionImage({ url, big }: { url: string; big: boolean }) {
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
+  // zoomed during "get ready": close when answering opens, or the overlay hides the options and timer
+  useEffect(() => {
+    if (!big) setOpen(false);
+  }, [big]);
   if (failed) return null;
   return (
     <>

@@ -58,15 +58,19 @@ const score = (p: Partial<PlayerScore> = {}): PlayerScore => ({
   ...p,
 });
 
-function renderPlay() {
-  return render(
+function playTree() {
+  return (
     <MemoryRouter initialEntries={["/play/123456"]}>
       <Routes>
         <Route path="/" element={<div>JOIN SCREEN</div>} />
         <Route path="/play/:pin" element={<PlayerGame />} />
       </Routes>
-    </MemoryRouter>,
+    </MemoryRouter>
   );
+}
+
+function renderPlay() {
+  return render(playTree());
 }
 
 describe("PlayerGame", () => {
@@ -730,10 +734,32 @@ describe("PlayerGame", () => {
       await user.keyboard("{Escape}");
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
+
+    it("zoomed during get-ready: closes by itself when answering opens (options and timer visible)", async () => {
+      const user = userEvent.setup();
+      vi.mocked(hooks.useServerNow).mockReturnValue(500);
+      const view = renderPlay();
+      await user.click(imageButton()!);
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+      vi.mocked(hooks.useServerNow).mockReturnValue(1_500); // startedAt passed: answering is open
+      view.rerender(playTree());
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Ankara/ })).toBeEnabled();
+    });
+
+    it("zoomed when the host reveals: the overlay goes away with the question", async () => {
+      const user = userEvent.setup();
+      const view = renderPlay();
+      await user.click(imageButton()!);
+      vi.mocked(hooks.useGameState).mockReturnValue(state("reveal"));
+      view.rerender(playTree());
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
   });
 
   describe("lobby", () => {
-    const meta =(p: Record<string, unknown> = {}) => ({ hostUid: "h", quizId: "q", title: "T", createdAt: 0, questionCount: 3, ...p });
+    const meta = (p: Record<string, unknown> = {}) => ({ hostUid: "h", quizId: "q", title: "T", createdAt: 0, questionCount: 3, ...p });
 
     it("shows how many players joined so far", () => {
       vi.mocked(hooks.useMeta).mockReturnValue(meta({ playerCount: 37 }));
