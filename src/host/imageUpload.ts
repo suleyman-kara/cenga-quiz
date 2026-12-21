@@ -36,11 +36,20 @@ async function shrink(file: File): Promise<Blob> {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, width, height);
+  const context = canvas.getContext("2d")!;
+  context.drawImage(bitmap, 0, 0, width, height);
   bitmap.close();
   for (const quality of [0.85, 0.7, 0.55]) {
     // WebP where the browser can encode it (Safari falls back to JPEG)
-    const blob = (await toBlob(canvas, "image/webp", quality)) ?? (await toBlob(canvas, "image/jpeg", quality));
+    let blob = await toBlob(canvas, "image/webp", quality);
+    // A browser that cannot encode WebP hands back a PNG, not null.
+    if (blob?.type !== "image/webp") {
+      // JPEG has no alpha: put white behind the picture, or transparent areas turn black.
+      context.globalCompositeOperation = "destination-over";
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, width, height);
+      blob = await toBlob(canvas, "image/jpeg", quality);
+    }
     if (blob && blob.size <= IMAGE_LIMITS.maxUploadBytes) return blob;
   }
   throw new Error("too-large");
