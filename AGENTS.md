@@ -41,7 +41,8 @@ Kullanıcıdan şunları al. Eksik varsa sor, tahmin etme:
 Kulübün sitesini aç ve şunları topla:
 
 - **Logo:** Sitenin başlığındaki `<img>` ya da `og:image`. Geniş, şeffaf zeminli
-  PNG tercih et; gerekirse ~1000 px genişliğe küçült.
+  PNG tercih et; 600 px genişliğe küçült (en büyük gösterimi 320 px) ve paletli
+  (8 bit, şeffaf) PNG olarak kaydet. Telefonlar katılmadan önce indirir: ~20 KB'ı geçmesin.
 - **Favicon:** `<link rel="icon">` etiketindeki dosya (tercihen 192-512 px PNG).
 - **Renkler:** WordPress + Elementor sitelerinde global kit CSS'i
   (`/wp-content/uploads/elementor/css/post-<id>.css`) içindeki

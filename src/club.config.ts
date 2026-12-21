@@ -11,7 +11,8 @@
  *
  *  Marka kaynağı (2026-11-19 tarihinde https://www.cenga.org adresinden çıkarıldı):
  *  - Logo:    https://www.cenga.org/wp-content/uploads/2023/09/replicate-prediction-6p2rzuzbfxnnodpijbv6rbwyj4-1.png
- *             (1000px genişliğe küçültülüp public/club/logo.png olarak kaydedildi)
+ *             (600px genişlikte, 256 renkli paletli PNG'ye çevrilip public/club/logo.png
+ *             olarak kaydedildi; telefonlar katılmadan önce bu dosyayı indirir)
  *  - Favicon: https://www.cenga.org/wp-content/uploads/2023/07/cropped-cropped-logo-1-270x270.png
  *             (istenen .../2023/09/cropped-logo-1-270x270.png adresi 404 verdi; sitenin
  *             <link rel="icon"> etiketindeki dosya kullanıldı) → public/club/favicon.png
@@ -118,7 +119,7 @@ export const club: ClubConfig = {
     tr: "Canlı quiz",
     en: "Live quiz",
   },
-  logo: { src: "/club/logo.png", alt: "CENGA logosu", width: 1000, height: 252 },
+  logo: { src: "/club/logo.png", alt: "CENGA logosu", width: 600, height: 151 },
   favicon: "/club/favicon.png",
   locale: "tr",
 
