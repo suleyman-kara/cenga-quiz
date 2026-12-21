@@ -28,7 +28,8 @@ describe("firestore.indexes.json", () => {
   it("is the indexes file firebase.json deploys", () => {
     expect(cfg.firestore.indexes).toBe("rules/firestore.indexes.json");
   });
-  it("passes the firebase-tools spec validation used by `firebase deploy --only firestore:indexes`", () => {
+  // loading firebase-tools alone takes longer than the 5 s default on a slow machine
+  it("passes the firebase-tools spec validation used by `firebase deploy --only firestore:indexes`", { timeout: 60_000 }, () => {
     const require = createRequire(join(ROOT, "package.json"));
     const { FirestoreApi } = require("firebase-tools/lib/firestore/api.js") as {
       FirestoreApi: new () => { validateSpec(s: unknown): void; upgradeOldSpec(s: unknown): unknown };
