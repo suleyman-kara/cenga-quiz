@@ -21,21 +21,27 @@ function room(phase: string, updatedAt: number, withScores = false, archived = p
   };
 }
 
+/** Rooms as createGame leaves them: the room itself plus its gameIndex entry (what the job walks). */
+async function putRooms(rooms: Record<string, unknown>): Promise<void> {
+  const entries = Object.entries(rooms);
+  await adminDb()
+    .ref()
+    .update(Object.fromEntries(entries.flatMap(([pin, r]) => [[`games/${pin}`, r], [`gameIndex/${pin}`, 1]])));
+}
+
 describe("runCleanup", () => {
   beforeEach(resetEmulators);
 
   it("removes old ended rooms and abandoned rooms (archiving those with scores), keeps the rest", async () => {
     const now = Date.now();
     const abandoned = now - (club.game.abandonedAfterHours * HOUR + MIN);
-    await adminDb()
-      .ref("games")
-      .set({
-        "111111": room("ended", now - 31 * MIN),
-        "222222": room("ended", now - 5 * MIN),
-        "333333": room("question", now - 10 * MIN),
-        "444444": room("reveal", abandoned, true),
-        "555555": room("lobby", abandoned),
-      });
+    await putRooms({
+      "111111": room("ended", now - 31 * MIN),
+      "222222": room("ended", now - 5 * MIN),
+      "333333": room("question", now - 10 * MIN),
+      "444444": room("reveal", abandoned, true),
+      "555555": room("lobby", abandoned),
+    });
     for (const pin of ["333333", "444444", "555555"]) {
       await adminFs().doc(`liveGames/${pin}`).set({ pin, hostUid: "h1", quizId: "q1", quiz: { title: "x", questions: [] }, createdAt: now - 7 * HOUR });
     }
@@ -60,7 +66,7 @@ describe("runCleanup", () => {
   it("archives an ended-but-unarchived room exactly once (deterministic id, set())", async () => {
     const now = Date.now();
     const r = room("ended", now - 31 * MIN, true, false);
-    await adminDb().ref("games/777777").set(r);
+    await putRooms({ "777777": r });
     // a previous, partially failed attempt already wrote the result
     await adminFs().doc(`gameResults/777777_${r.meta.createdAt}`).set({ pin: "777777", stale: true });
     const summary = await runCleanup(now);
@@ -79,9 +85,7 @@ describe("runCleanup", () => {
     const corrupt = room("reveal", abandoned, true, false);
     // meta.createdAt is part of the result doc id: "a/b" makes the Firestore path invalid
     (corrupt.meta as Record<string, unknown>).createdAt = "a/b";
-    await adminDb()
-      .ref("games")
-      .set({ "100000": corrupt, "100001": room("lobby", abandoned), "100002": room("reveal", abandoned, true, false) });
+    await putRooms({ "100000": corrupt, "100001": room("lobby", abandoned), "100002": room("reveal", abandoned, true, false) });
     // a snapshot id that is not a valid RTDB key, then a normal orphan
     const snap = { hostUid: "h1", quizId: "q1", quiz: { title: "x", questions: [] }, createdAt: abandoned };
     await adminFs().doc("liveGames/bad.id").set({ pin: "bad.id", ...snap });
@@ -100,7 +104,7 @@ describe("runCleanup", () => {
     const now = Date.now();
     const old = room("lobby", now - 7 * HOUR);
     delete (old as { players?: unknown }).players;
-    await adminDb().ref("games/200000").set(old);
+    await putRooms({ "200000": old });
     await adminDb().ref("games/200000/players/late").set({ name: "Geç", joinedAt: now - HOUR });
     const end = Date.now() + 15_000;
     while ((await readRoom<number | null>("200000", "meta/lastActivityAt")) !== now - HOUR) {
@@ -120,7 +124,7 @@ describe("runCleanup", () => {
 
   it("ends a started game that has not moved for 30 minutes: archived, players see the end, removed later", async () => {
     const now = Date.now();
-    await adminDb().ref("games/300001").set(room("reveal", now - 31 * MIN, true, false));
+    await putRooms({ "300001": room("reveal", now - 31 * MIN, true, false) });
     await adminFs().doc("liveGames/300001").set({ pin: "300001", hostUid: "h1", quizId: "q1", quiz: { title: "x", questions: [] }, createdAt: now - HOUR });
     const summary = await runCleanup(now);
     expect(summary).toMatchObject({ ended: 1, archived: 1, removed: 0 });
@@ -135,14 +139,9 @@ describe("runCleanup", () => {
     expect((await adminFs().collection("gameResults").get()).size).toBe(1);
   });
 
-  it("walks the room index instead of downloading every room; old rooms are indexed once", async () => {
+  it("walks the room index instead of downloading every room", async () => {
     const now = Date.now();
-    // a room from before the index existed (no gameIndex entry, no migration flag yet)
-    await adminDb().ref("games/400001").set(room("ended", now - 31 * MIN));
-    await runCleanup(now);
-    expect(await readRoom("400001")).toBeNull();
-    expect((await adminDb().ref("system/gameIndexV1").get()).val()).toBe(true);
-    // after the migration, a room missing from the index is not visited (no full download)
+    // a room missing from the index is not visited (no full download)
     await adminDb().ref("games/400002").set(room("ended", now - 31 * MIN));
     await runCleanup(now);
     expect(await readRoom("400002")).not.toBeNull();
@@ -157,7 +156,7 @@ describe("runCleanup", () => {
     const now = Date.now();
     const r = room("ended", now - 31 * MIN);
     delete (r as { players?: unknown }).players; // no join trigger racing the assertion
-    await adminDb().ref("games/500001").set(r);
+    await putRooms({ "500001": r });
     await adminDb().ref("nameClaims/500001/k/ali").set({ uid: "pa", joinedAt: 1 });
     await runCleanup(now);
     expect((await adminDb().ref("nameClaims/500001").get()).exists()).toBe(false);

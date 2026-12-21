@@ -18,9 +18,6 @@ export const cleanupOptions: CleanupOptions = {
   stuckMs: 30 * MIN,
 };
 
-/** Set once every room that existed before the index was introduced is in gameIndex. */
-const INDEX_FLAG = "system/gameIndexV1";
-
 export interface CleanupSummary {
   removed: number;
   archived: number;
@@ -33,18 +30,10 @@ export interface CleanupSummary {
 
 /**
  * PINs to visit. gameIndex/{pin} is written by createGame, so the job reads a few bytes per room
- * instead of every room's players, answers and scores. The first run after the index was
- * introduced reads the games tree once to index older rooms.
+ * instead of every room's players, answers and scores.
  */
-async function roomPins(db: Database, now: number): Promise<string[]> {
-  const [indexSnap, flag] = await Promise.all([db.ref("gameIndex").get(), db.ref(INDEX_FLAG).get()]);
-  const indexed = Object.keys(indexSnap.val() ?? {});
-  if (flag.val() === true) return indexed;
-  const legacy = Object.keys((await db.ref("games").get()).val() ?? {});
-  const missing = legacy.filter((pin) => !indexed.includes(pin));
-  if (missing.length > 0) await db.ref("gameIndex").update(Object.fromEntries(missing.map((pin) => [pin, now])));
-  await db.ref(INDEX_FLAG).set(true);
-  return [...new Set([...indexed, ...legacy])];
+async function roomPins(db: Database): Promise<string[]> {
+  return Object.keys((await db.ref("gameIndex").get()).val() ?? {});
 }
 
 async function removeRoom(db: Database, pin: string): Promise<void> {
@@ -63,7 +52,7 @@ export async function runCleanup(now: number, opts: CleanupOptions = cleanupOpti
   const summary: CleanupSummary = { removed: 0, archived: 0, ended: 0, orphanSnapshots: 0, failed: 0 };
 
   // One broken room (or snapshot) must not stop the housekeeping of all the others.
-  for (const pin of await roomPins(db, now)) {
+  for (const pin of await roomPins(db)) {
     try {
       // meta + state decide; the whole room is read only when it is archived
       const [meta, state] = await Promise.all([db.ref(`games/${pin}/meta`).get(), db.ref(`games/${pin}/state`).get()]);

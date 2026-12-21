@@ -480,11 +480,11 @@ describe("RTDB: host presence (hostOnline)", () => {
 });
 
 describe("RTDB: server-only bookkeeping", () => {
-  it("clients can neither read nor write name claims, the room index or system flags", async () => {
+  it("clients can neither read nor write name claims or the room index", async () => {
     await seed();
     await owner().ref(`nameClaims/${PIN}/k/ali`).set(P1);
     await owner().ref(`gameIndex/${PIN}`).set(1);
-    for (const path of [`nameClaims/${PIN}`, `gameIndex/${PIN}`, "gameIndex", "system/gameIndexV1"]) {
+    for (const path of [`nameClaims/${PIN}`, `gameIndex/${PIN}`, "gameIndex"]) {
       await assertFails(host().ref(path).get());
       await assertFails(player(P1).ref(path).get());
       await assertFails(player(P1).ref(path).set(null));

@@ -1,19 +1,18 @@
 /**
  * Deterministic interleavings of a kick with reveal / start, run in-process against the
- * emulators. `readParts` is wrapped so the transition pauses right after its post-lock read
+ * emulators. `readParts` is wrapped so the transition pauses right after its read under the lock
  * until the kick has had its chance to write — the window the old unlocked kick raced into.
  */
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { adminAnswer, adminDb, adminFs, adminJoin, allowHost, openAnswering, readRoom, resetEmulators, testQuiz } from "./helpers";
-import type { Leaderboard, PlayerEntry, PlayerScore } from "../../shared/types";
+import type { Leaderboard, PlayerEntry, PlayerScore, StateLock } from "../../shared/types";
 import type { RoomPart } from "../../functions/src/game/rooms";
 
 const gate = vi.hoisted(() => ({
-  /** set by a test: called after a transition's post-lock read, before its write */
+  /** set by a test: called after a transition's read under its lock, before its write */
   afterTransitionRead: undefined as undefined | (() => Promise<void>),
   /** set by a test: called before a kick reads its parts */
   beforeKickRead: undefined as undefined | (() => Promise<void>),
-  transitionReads: 0,
 }));
 
 vi.mock("../../functions/src/game/rooms", async (importOriginal) => {
@@ -24,7 +23,11 @@ vi.mock("../../functions/src/game/rooms", async (importOriginal) => {
       const isKick = parts.includes("leaderboard") && !parts.includes("answers") && parts.includes("scores");
       if (isKick) await gate.beforeKickRead?.();
       const out = await orig.readParts(pin, parts, qIndex);
-      if (!isKick && ++gate.transitionReads === 2) await gate.afterTransitionRead?.();
+      // start also reads before it has the lock: only the read under the transition's own lock counts
+      if (!isKick && gate.afterTransitionRead) {
+        const lock = await readRoom<StateLock | null>(pin, "state/lock");
+        if (lock && lock.by !== "kick") await gate.afterTransitionRead();
+      }
       return out;
     },
   };
@@ -71,7 +74,6 @@ async function lobby(uids: string[]): Promise<string> {
  * locks, and tries to write after the transition read its inputs.
  */
 async function interleave(pin: string, target: string, transition: () => Promise<unknown>): Promise<void> {
-  gate.transitionReads = 0;
   let transitionRead!: () => void;
   const readDone = new Promise<void>((r) => (transitionRead = r));
   let kickTried!: () => void;
