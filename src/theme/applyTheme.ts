@@ -47,19 +47,6 @@ export function buildThemeVars(cfg: ClubConfig): Record<string, string> {
   return vars;
 }
 
-export function googleFontsUrl(cfg: ClubConfig): string {
-  const byFamily = new Map<string, Set<number>>();
-  for (const f of Object.values(cfg.fonts)) {
-    const set = byFamily.get(f.family) ?? new Set<number>();
-    f.weights.forEach((w) => set.add(w));
-    byFamily.set(f.family, set);
-  }
-  const families = [...byFamily.entries()]
-    .map(([fam, ws]) => `family=${encodeURIComponent(fam).replace(/%20/g, "+")}:wght@${[...ws].sort((a, b) => a - b).join(";")}`)
-    .join("&");
-  return `https://fonts.googleapis.com/css2?${families}&display=swap`;
-}
-
 function upsert<T extends HTMLElement>(doc: Document, selector: string, create: () => T): T {
   const found = doc.head.querySelector<T>(selector);
   if (found) return found;
@@ -68,7 +55,10 @@ function upsert<T extends HTMLElement>(doc: Document, selector: string, create: 
   return el;
 }
 
-/** Applies the club theme to a document: CSS vars, title, favicon, theme-color, fonts. */
+/**
+ * Applies the club theme to a document: CSS vars, title, favicon, theme-color.
+ * The font files themselves come from public/club/fonts.css (linked in index.html).
+ */
 export function applyTheme(cfg: ClubConfig, doc: Document = document): void {
   const root = doc.documentElement;
   for (const [k, v] of Object.entries(buildThemeVars(cfg))) root.style.setProperty(k, v);
@@ -88,12 +78,4 @@ export function applyTheme(cfg: ClubConfig, doc: Document = document): void {
     return m;
   });
   meta.content = cfg.colors.primary;
-
-  const fonts = upsert(doc, "link[data-club-fonts]", () => {
-    const l = doc.createElement("link");
-    l.rel = "stylesheet";
-    l.setAttribute("data-club-fonts", "");
-    return l;
-  });
-  fonts.setAttribute("href", googleFontsUrl(cfg));
 }

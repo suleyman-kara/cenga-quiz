@@ -1930,7 +1930,7 @@ li[data-duplicate] {
 }
 
 .leaderboard__climber {
-  font: 800 0.6em / 1 var(--font-heading);
+  font: 900 0.6em / 1 var(--font-heading);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   padding: 6px 12px;

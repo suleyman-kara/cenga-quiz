@@ -14,6 +14,7 @@ yapılandırma ve görsel değişikliğidir**; oyun mantığına dokunulmaz.
 |---|---|
 | `src/club.config.ts` | Kulübe özel **her şey**: ad, site, logo yolu, renkler, fontlar, şık şekilleri, final ekranı, sosyal bağlantılar, oyun ayarları. |
 | `public/club/logo.png`, `public/club/favicon.png` | Kulübün logosu ve favicon'u. |
+| `public/club/fonts.css`, `public/club/fonts/` | Kulübün font dosyaları (kendi adresimizden sunulur). |
 
 ## Dokunma
 
@@ -49,7 +50,8 @@ Kulübün sitesini aç ve şunları topla:
   `--e-global-color-*` değişkenleri. Elementor yoksa sitenin ana CSS'indeki
   CSS değişkenleri ya da buton/başlık renkleri. Logodan da renk örnekleyebilirsin.
 - **Fontlar:** Sitenin yüklediği Google Fonts bağlantıları ya da
-  `--e-global-typography-*` değişkenleri.
+  `--e-global-typography-*` değişkenleri. Aile adlarını ve ağırlıkları not al;
+  dosyaları 3. adımda indirirsin.
 
 Her değerin **kaynağını** `src/club.config.ts` içinde yorum satırı olarak yaz:
 dosyanın başındaki "Marka kaynağı" bloğuna adresleri, her rengin yanına hangi
@@ -67,6 +69,19 @@ en az 4.5:1 kontrast vermeli; açık renkleri koyulaştır ve bunu yorumda belir
   dosyanın başında; her alanın açıklaması orada.
 - Logoyu `public/club/logo.png`, favicon'u `public/club/favicon.png` olarak kaydet.
   `logo.width` ve `logo.height` değerlerini gerçek piksel boyutlarıyla güncelle.
+- Font dosyalarını ekle. Uygulama fontları kendi adresinden sunar; Google Fonts'a
+  istek atılmaz (KVKK), CSP'de de izinli değildir:
+  1. `https://fonts.googleapis.com/css2?family=<Aile>:wght@400..900&display=swap` adresini
+     güncel bir tarayıcıyla aç (eski tarayıcıya woff2 vermez). Aralığı fontun
+     desteklediği ağırlıklara göre yaz; değişken font değilse `400;700` gibi listele.
+  2. Yalnızca `latin` ve `latin-ext` bloklarındaki woff2 dosyalarını
+     `public/club/fonts/` altına indir. Türkçe için ikisi de gerekir (ı `latin`,
+     ğ ş İ `latin-ext` içinde).
+  3. Bu blokları `public/club/fonts.css` içine yaz, `src: url(...)` değerlerini yerel
+     dosyalara çevir, `unicode-range` satırlarını koru.
+  4. Fontun lisans metnini dosyaların yanına koy; eski kulübün kullanılmayan font ve
+     lisans dosyalarını sil.
+  5. İçeriği değişen dosyaya yeni ad ver: tarayıcılar font dosyalarını 30 gün saklar.
 - Doğrula:
 
   ```bash

@@ -41,10 +41,13 @@ describe("firebase.json", () => {
       "https://*.cloudfunctions.net",
       "https://content-firebaseappcheck.googleapis.com",
       "frame-src 'self' https://*.firebaseapp.com https://www.google.com",
-      "font-src https://fonts.gstatic.com",
+      "style-src 'self' 'unsafe-inline';",
+      "font-src 'self';",
     ]) {
       expect(csp).toContain(part);
     }
+    // fonts are self-hosted: no third-party font host is allowed
+    expect(csp).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
     // RTDB long-polling fallback loads <script> from the database host
     const scriptSrc = csp.split(";").map((d: string) => d.trim()).find((d: string) => d.startsWith("script-src "));
     expect(scriptSrc).toContain("https://*.firebaseio.com");
@@ -53,6 +56,8 @@ describe("firebase.json", () => {
   it("caches hashed assets forever and never caches the app shell", () => {
     expect(headersFor("/assets/**")["Cache-Control"]).toBe("public, max-age=31536000, immutable");
     expect(headersFor("/index.html")["Cache-Control"]).toBe("no-cache");
+    // font file names are not hashed: long, but not immutable
+    expect(headersFor("/club/fonts/**")["Cache-Control"]).toBe("public, max-age=2592000");
     expect(headersFor("**/!(*.*)")["Cache-Control"]).toBe("no-cache");
   });
 });

@@ -2,7 +2,7 @@
  * ============================================================================
  *  KULÜP YAPILANDIRMASI — kulübe özel HER ŞEY bu dosyada.
  *  Başka bir kulüp için uyarlarken (bkz. AGENTS.md) sadece bu dosyayı ve
- *  public/club/ altındaki görselleri değiştirin. Kulüp adı başka hiçbir yerde
+ *  public/club/ altındaki görselleri ve fontları değiştirin. Kulüp adı başka hiçbir yerde
  *  geçmemelidir (src/brand.guard.test.ts bunu denetler).
  *
  *  Bu dosya hem web istemcisi hem Cloud Functions tarafından içe aktarılır;
@@ -21,7 +21,8 @@
  *             içindeki --e-global-color-* değişkenleri + logodan örneklenen renkler.
  *  - Fontlar: post-8.css içindeki --e-global-typography-* değişkenleri
  *             (Roboto 600 başlık, Roboto 400 metin, Roboto Slab ikincil) ve sitenin
- *             yüklediği Google Fonts bağlantıları.
+ *             yüklediği Google Fonts bağlantıları. Dosyaları public/club/fonts/ altında;
+ *             ziyaretçinin tarayıcısı Google'a istek atmaz.
  */
 
 export type Locale = "tr" | "en";
@@ -38,10 +39,13 @@ export interface ChoiceStyle {
   viewBox: string;
 }
 
+/** Font dosyalarını siz eklersiniz: public/club/fonts/ + public/club/fonts.css (bkz. AGENTS.md, adım 3) */
 export interface FontSpec {
+  /** public/club/fonts.css içindeki font-family ile aynı ad */
   family: string;
   /** Yedek font yığını */
   fallback: string;
+  /** Kullanılan ağırlıklar; fonts.css hepsini karşılamalı */
   weights: number[];
 }
 

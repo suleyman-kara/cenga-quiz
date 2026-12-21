@@ -93,11 +93,10 @@ describe("applyTheme", () => {
     expect(document.documentElement.lang).toBe(club.locale);
   });
 
-  it("loads Google Fonts once, even if called twice", () => {
+  it("adds no stylesheet (fonts are self-hosted) and no duplicate tags when called twice", () => {
     applyTheme(club, document);
     applyTheme(club, document);
-    const links = document.querySelectorAll('link[data-club-fonts]');
-    expect(links).toHaveLength(1);
-    expect(links[0].getAttribute("href")).toContain("fonts.googleapis.com");
+    expect(document.querySelectorAll('link[rel="stylesheet"]')).toHaveLength(0);
+    expect(document.querySelectorAll('link[rel="icon"]')).toHaveLength(1);
   });
 });
