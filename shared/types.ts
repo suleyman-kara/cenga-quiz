@@ -14,10 +14,11 @@
  *   reveal:               RevealData              (Functions write; host + joined players read)
  *   players/{uid}:        PlayerEntry             (player creates own once / deletes own, only in an unlocked,
  *                                                  not-full lobby and while state.lock is absent; never renamed
- *                                                  by the client — the join trigger may rename it right after
- *                                                  the join (blocked → "Oyuncu N", duplicate → " (2)"), so
- *                                                  clients show players/{uid}/name, not what they typed;
- *                                                  host reads all)
+ *                                                  by the client — as typed in the lobby (the stage masks
+ *                                                  blocked names and marks duplicates); start may rename it
+ *                                                  (blocked → "Oyuncu N", duplicate → " (2)"), so clients
+ *                                                  show players/{uid}/name, not what they typed; host reads
+ *                                                  all)
  *   answers/{qIndex}/{uid}: AnswerEntry           (player writes own once, startedAt <= now < endsAt, no lock;
  *                                                  host reads; player reads own)
  *   scores/{uid}:         PlayerScore             (Functions write; player reads own; host reads all)
@@ -26,7 +27,7 @@
  *   stats/{qIndex}:       Omit<QuestionStat,"index"> (Functions write at reveal, for the archive; nobody reads)
  *   hostOnline:           true                    (host's big screen writes while connected, removed on
  *                                                  disconnect; host + joined players read)
- * nameClaims/{pin}/…      name reservations used by the join trigger (Functions only)
+ * nameClaims/{pin}/…      no longer written; the cleanup job still deletes what older rooms left (Functions only)
  * gameIndex/{pin}:        createdAt               (Functions only; the cleanup job walks it)
  *
  * ── Firestore ──────────────────────────────────────────────────────────────

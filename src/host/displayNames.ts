@@ -3,9 +3,9 @@ import type { PlayerListItem } from "../game/hooks";
 import { t } from "../i18n";
 
 /**
- * Display-only masking for the projector and host lists. The server sanitizes names on join;
- * until then (or if it ever misses one) a blocked name must not reach the big screen. Data is
- * never changed and moderation (kick) works by uid, so the real name is not shown anywhere.
+ * Display-only masking for the projector and host lists. The server makes names allowed and unique
+ * only when the game starts; in the lobby this is what keeps a blocked name off the big screen. Data
+ * is never changed and moderation (kick) works by uid, so the real name is not shown anywhere.
  */
 export function displayName(name: string, n: number): { label: string; masked: boolean } {
   return isNameAllowed(name) ? { label: name, masked: false } : { label: t("hostGame.maskedName", { n }), masked: true };

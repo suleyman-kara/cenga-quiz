@@ -28,7 +28,7 @@ yayına almak içindir. Toplam süre: ~30 dakika (ilk Functions deploy'u 5-10 dk
 | **Hosting** | Ayrıca bir şey yapmaya gerek yok; ilk deploy açar. |
 
 > Realtime Database **mutlaka** `europe-west1`'de olmalı: oyuncu katılım
-> tetikleyicileri (isim temizleme, lobi dolu sayacı) veritabanıyla aynı bölgede
+> tetikleyicileri (oyuncu sayısı, lobi dolu bilgisi) veritabanıyla aynı bölgede
 > çalışmak zorundadır ve Functions `europe-west1`'e deploy edilir. Başka bölgede
 > oluşturulan veritabanında tetikleyiciler hiç çalışmaz. Varsayılan örneğin adı
 > `<proje-kimliği>-default-rtdb` olmalı (yeni projelerde zaten böyledir).
