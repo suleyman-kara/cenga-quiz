@@ -20,7 +20,7 @@ setGlobalOptions({ region: FUNCTIONS_REGION, maxInstances: 10 });
 /** Keep N instances warm during an event (e.g. 1), back to 0 afterwards. */
 const MIN_INSTANCES = defineInt("MIN_INSTANCES", {
   default: 0,
-  description: "Warm instances for the host callables and the join/leave triggers (set 1 during an event).",
+  description: "Warm instances for the host callable and the join/leave triggers (set 1 during an event).",
 });
 /** Turn on once the web client initializes App Check (off by default so local/emulator works). */
 const ENFORCE_APP_CHECK = defineBoolean("ENFORCE_APP_CHECK", {
@@ -59,18 +59,15 @@ const checkHostEmailImpl = createCheckHostEmail(
  * Sign-up pre-check: `{ email }` → `{ allowed }` for that one address (callers need not be signed in).
  * A UX gate only; access is enforced by the rules and `host` (verified e-mail + allowedHosts).
  */
-export const checkHostEmail = onCall(
-  { minInstances: MIN_INSTANCES, enforceAppCheck: ENFORCE_APP_CHECK },
-  async (req) => {
-    try {
-      return await checkHostEmailImpl(req.data, req.rawRequest?.ip ?? "unknown");
-    } catch (e) {
-      if (e instanceof GameError) throw new HttpsError(e.code, e.message);
-      logger.error("checkHostEmail failed", e);
-      throw new HttpsError("internal", "Beklenmeyen bir hata oluştu.");
-    }
-  },
-);
+export const checkHostEmail = onCall({ enforceAppCheck: ENFORCE_APP_CHECK }, async (req) => {
+  try {
+    return await checkHostEmailImpl(req.data, req.rawRequest?.ip ?? "unknown");
+  } catch (e) {
+    if (e instanceof GameError) throw new HttpsError(e.code, e.message);
+    logger.error("checkHostEmail failed", e);
+    throw new HttpsError("internal", "Beklenmeyen bir hata oluştu.");
+  }
+});
 
 export const cleanupGames = onSchedule(
   { schedule: "every 30 minutes", timeZone: "Europe/Istanbul", region: FUNCTIONS_REGION },
