@@ -9,9 +9,8 @@ const LOOP_GUARD_MS = 10_000;
 
 export function isChunkLoadError(err: unknown): boolean {
   if (!(err instanceof Error)) return false;
-  return /dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(
-    err.message,
-  );
+  // the last one is Vite's: the chunk's stylesheet (HostGame → stage.css) is gone
+  return /dynamically imported module|Importing a module script failed|Unable to preload CSS/i.test(err.message);
 }
 
 interface Env {
