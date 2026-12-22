@@ -21,6 +21,7 @@ describe("isChunkLoadError", () => {
     expect(isChunkLoadError(chunkError())).toBe(true);
     expect(isChunkLoadError(new TypeError("error loading dynamically imported module"))).toBe(true);
     expect(isChunkLoadError(new Error("Importing a module script failed."))).toBe(true);
+    expect(isChunkLoadError(new Error("Unable to preload CSS for /assets/HostGame-abc.css"))).toBe(true);
     expect(isChunkLoadError(new Error("something else"))).toBe(false);
     expect(isChunkLoadError("nope")).toBe(false);
   });

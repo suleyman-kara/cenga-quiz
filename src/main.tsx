@@ -6,7 +6,6 @@ import { ConfigError } from "./config/firebaseConfig";
 import { ConfigErrorScreen, CrashScreen, ErrorBoundary } from "./components/FatalScreens";
 import "./styles/base.css";
 import "./styles/player.css";
-import "./styles/stage.css";
 
 applyTheme(club);
 

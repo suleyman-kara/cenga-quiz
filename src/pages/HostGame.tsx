@@ -43,6 +43,8 @@ import { JoinQr, joinUrl } from "../components/JoinQr";
 import { club } from "../club.config";
 import { hostCall } from "../firebase";
 import { t } from "../i18n";
+// only this lazily loaded page needs it; it must come after base.css + player.css (main.tsx)
+import "../styles/stage.css";
 
 export function HostGame() {
   const { pin = "" } = useParams();
