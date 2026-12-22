@@ -1,4 +1,5 @@
-/* Projector screen (16:9, dark stage). */
+/* Projector screen (16:9, dark stage). Loaded only with HostGame, after base.css and player.css:
+   anything a phone or the host panel needs belongs in those two files (stageCss.test.ts). */
 .layout--stage {
   --stage-ink: var(--color-on-stage);
   --stage-soft: color-mix(in srgb, var(--color-on-stage) 70%, transparent);
@@ -549,92 +550,6 @@ li[data-duplicate] {
   gap: 20px;
 }
 
-.leaderboard {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.leaderboard__row {
-  position: relative;
-  display: grid;
-  grid-template-columns: 3.4rem 1fr auto;
-  align-items: center;
-  gap: 16px;
-  padding: 14px 24px;
-  border-radius: var(--radius-md);
-  background: var(--tint);
-  font-size: clamp(1.1rem, 2vw, 1.8rem);
-  overflow: hidden;
-  isolation: isolate;
-  animation: row-in 0.55s var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 0.09s);
-}
-
-/* score bar behind each row, relative to the leader */
-.leaderboard__row::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: color-mix(in srgb, currentColor 8%, transparent);
-  transform-origin: left;
-  transform: scaleX(var(--share, 0));
-  animation: grow-x 0.9s var(--ease-out) both;
-  animation-delay: calc(0.2s + var(--i, 0) * 0.09s);
-}
-
-@keyframes row-in {
-  from {
-    transform: translateX(-40px);
-    opacity: 0;
-  }
-}
-
-@keyframes grow-x {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-.leaderboard__row[data-rank="1"] {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  box-shadow: inset 0 -5px 0 var(--color-primary-dark);
-}
-
-.leaderboard__rank {
-  display: grid;
-  place-items: center;
-  width: 2.4em;
-  height: 2.4em;
-  font-size: 0.8em;
-  clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
-  background: var(--tint);
-}
-
-.leaderboard__row[data-rank="1"] .leaderboard__rank {
-  background: var(--color-on-primary);
-  color: var(--color-primary);
-}
-
-.leaderboard__rank,
-.leaderboard__score {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-.leaderboard__name {
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* ---------- ended: podium ---------- */
 .stage-ended {
   gap: 12px;
@@ -746,15 +661,6 @@ li[data-duplicate] {
   font-size: clamp(1.4rem, 2.6vw, 2.4rem);
 }
 
-/* confetti from the club's shapes; starts once 1st place lands */
-.confetti {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: -1;
-}
-
 /* content sits above the falling shapes */
 .stage-ended > *,
 .stage__controls {
@@ -764,44 +670,6 @@ li[data-duplicate] {
 
 .stage-ended > .podium-wrap {
   z-index: 0;
-}
-
-.confetti__piece {
-  position: absolute;
-  top: -40px;
-  left: var(--x);
-  width: var(--size);
-  height: var(--size);
-  color: var(--c);
-  opacity: 0;
-  /* --loops / --start come from <Confetti> props; defaults = podium timing */
-  animation: fall var(--dur) linear var(--loops, 3);
-  animation-delay: calc(var(--start, 2.9s) + var(--delay));
-}
-
-.confetti__piece .choice-shape {
-  width: 100%;
-  height: 100%;
-}
-
-@keyframes fall {
-  0% {
-    transform: translate(0, 0) rotate(0);
-    opacity: 1;
-  }
-  90% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate(var(--drift), 110vh) rotate(var(--spin));
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .confetti {
-    display: none;
-  }
 }
 
 /* narrow fallback (host previewing on a laptop/phone) */
@@ -1058,27 +926,6 @@ li[data-duplicate] {
   }
 }
 
-/* ---------- ilk 10: sıkışık ve ayrıntılı sıralama ---------- */
-.leaderboard--dense {
-  gap: 6px;
-}
-
-.leaderboard--dense .leaderboard__row {
-  padding: 6px 20px;
-  font-size: clamp(1rem, 1.6vw, 1.4rem);
-}
-
-.leaderboard--detailed .leaderboard__row {
-  grid-template-columns: 3.4rem 1fr auto auto;
-}
-
-.leaderboard__correct {
-  font-size: 0.75em;
-  font-weight: 500;
-  opacity: 0.75;
-  white-space: nowrap;
-}
-
 /* oyun sonu: podyum + ilk 10 (geniş ekranda yan yana) */
 .stage-ended__results {
   width: 100%;
@@ -1301,38 +1148,11 @@ li[data-duplicate] {
   }
 }
 
-/* ---------- çift puan rozeti ---------- */
-.double-badge {
-  display: inline-flex;
-  align-items: center;
-  margin: 0;
-  padding: 6px 18px;
-  border-radius: 999px;
-  font: 900 1rem / 1 var(--font-display);
-  letter-spacing: 0.06em;
-  color: var(--color-on-primary);
-  background: linear-gradient(110deg, var(--color-primary-bright), var(--color-primary) 60%, var(--color-primary-dark));
-  box-shadow: 0 0 0 3px var(--color-accent);
-  animation: double-pulse 1.6s ease-in-out infinite;
-}
-
+/* ---------- çift puan rozeti (temel stil player.css içinde) ---------- */
 .double-badge--stage {
   font-size: clamp(1.4rem, 2.6vw, 2.4rem);
   padding: 10px 28px;
   margin: 10px 0 4px;
-}
-
-@keyframes double-pulse {
-  50% {
-    transform: scale(1.06);
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-accent) 45%, transparent);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .double-badge {
-    animation: none;
-  }
 }
 
 /* ---------- sahne sesi: müzik/efekt düzeyi açılır paneli ve "ses kapalı" şeridi ---------- */
@@ -1930,7 +1750,7 @@ li[data-duplicate] {
 }
 
 .leaderboard__climber {
-  font: 800 0.6em / 1 var(--font-heading);
+  font: 900 0.6em / 1 var(--font-heading);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   padding: 6px 12px;
@@ -1982,7 +1802,6 @@ li[data-duplicate] {
   .dist__bar,
   .dist__count,
   .dist__row,
-  .countup__n,
   .leaderboard__crown,
   .leaderboard__climber,
   .leaderboard__streak[data-hot] svg {

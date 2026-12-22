@@ -2,7 +2,7 @@
  * ============================================================================
  *  KULÜP YAPILANDIRMASI — kulübe özel HER ŞEY bu dosyada.
  *  Başka bir kulüp için uyarlarken (bkz. AGENTS.md) sadece bu dosyayı ve
- *  public/club/ altındaki görselleri değiştirin. Kulüp adı başka hiçbir yerde
+ *  public/club/ altındaki görselleri ve fontları değiştirin. Kulüp adı başka hiçbir yerde
  *  geçmemelidir (src/brand.guard.test.ts bunu denetler).
  *
  *  Bu dosya hem web istemcisi hem Cloud Functions tarafından içe aktarılır;
@@ -11,7 +11,8 @@
  *
  *  Marka kaynağı (2026-11-19 tarihinde https://www.cenga.org adresinden çıkarıldı):
  *  - Logo:    https://www.cenga.org/wp-content/uploads/2023/09/replicate-prediction-6p2rzuzbfxnnodpijbv6rbwyj4-1.png
- *             (1000px genişliğe küçültülüp public/club/logo.png olarak kaydedildi)
+ *             (600px genişlikte, 256 renkli paletli PNG'ye çevrilip public/club/logo.png
+ *             olarak kaydedildi; telefonlar katılmadan önce bu dosyayı indirir)
  *  - Favicon: https://www.cenga.org/wp-content/uploads/2023/07/cropped-cropped-logo-1-270x270.png
  *             (istenen .../2023/09/cropped-logo-1-270x270.png adresi 404 verdi; sitenin
  *             <link rel="icon"> etiketindeki dosya kullanıldı) → public/club/favicon.png
@@ -20,7 +21,8 @@
  *             içindeki --e-global-color-* değişkenleri + logodan örneklenen renkler.
  *  - Fontlar: post-8.css içindeki --e-global-typography-* değişkenleri
  *             (Roboto 600 başlık, Roboto 400 metin, Roboto Slab ikincil) ve sitenin
- *             yüklediği Google Fonts bağlantıları.
+ *             yüklediği Google Fonts bağlantıları. Dosyaları public/club/fonts/ altında;
+ *             ziyaretçinin tarayıcısı Google'a istek atmaz.
  */
 
 export type Locale = "tr" | "en";
@@ -37,10 +39,13 @@ export interface ChoiceStyle {
   viewBox: string;
 }
 
+/** Font dosyalarını siz eklersiniz: public/club/fonts/ + public/club/fonts.css (bkz. AGENTS.md, adım 3) */
 export interface FontSpec {
+  /** public/club/fonts.css içindeki font-family ile aynı ad */
   family: string;
   /** Yedek font yığını */
   fallback: string;
+  /** Kullanılan ağırlıklar; fonts.css hepsini karşılamalı */
   weights: number[];
 }
 
@@ -118,7 +123,7 @@ export const club: ClubConfig = {
     tr: "Canlı quiz",
     en: "Live quiz",
   },
-  logo: { src: "/club/logo.png", alt: "CENGA logosu", width: 1000, height: 252 },
+  logo: { src: "/club/logo.png", alt: "CENGA logosu", width: 600, height: 151 },
   favicon: "/club/favicon.png",
   locale: "tr",
 

@@ -85,7 +85,7 @@ Bu repoyu [Kulüp Adı] ([site]) için uyarla, AGENTS.md'yi takip et.
 ```
 
 Agent kulübün sitesinden logo, renk ve fontları çıkarır, `src/club.config.ts`'i
-doldurur, Firebase kurulumunu sizinle birlikte yapar, deploy eder ve örnek quizle
+doldurur, font dosyalarını ekler, Firebase kurulumunu sizinle birlikte yapar, deploy eder ve örnek quizle
 test eder. Adımlar [`AGENTS.md`](AGENTS.md) içinde.
 
 ### b) Elle kurulum
@@ -97,7 +97,9 @@ test eder. Adımlar [`AGENTS.md`](AGENTS.md) içinde.
    ```
 
 2. `src/club.config.ts` dosyasını kulübünüze göre doldurun; logo ve favicon'u
-   `public/club/` altına koyun. Kulüp adı başka hiçbir dosyada geçmemeli.
+   `public/club/` altına koyun. Fontu değiştirirseniz dosyalarını da siz
+   eklersiniz ([`AGENTS.md`](AGENTS.md), adım 3). Kulüp adı başka hiçbir dosyada
+   geçmemeli.
 3. Testleri çalıştırın:
 
    ```bash
@@ -290,7 +292,8 @@ Functions). At club scale it stays within the free quotas, so the cost is about 
 - **Live:** <https://cenga-quiz.web.app>. Stack: React 19 + TypeScript + Vite on
   Firebase (Hosting, Auth, Realtime Database, Firestore, Cloud Functions in
   europe-west1); screenshots above.
-- **Manual setup:** fill in `src/club.config.ts`, put your logo in `public/club/`,
+- **Manual setup:** fill in `src/club.config.ts`, put your logo and
+  font files in `public/club/` (fonts are self-hosted, see step 3 of `AGENTS.md`),
   then follow [`docs/firebase-kurulum.md`](docs/firebase-kurulum.md) (Turkish).
 - **Quiz format:** see [`quizzes/quiz.schema.json`](quizzes/quiz.schema.json).
 - **License:** MIT. Built by [CENGA](https://www.cenga.org).
