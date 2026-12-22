@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { translate } from "../i18n";
@@ -360,6 +360,44 @@ Cevap: b`;
       pick(within(q1()).getByLabelText(t("editor.imageUpload")), new File([new Uint8Array(10)], "a.jpg", { type: "image/jpeg" }));
       expect(await within(q1()).findByText(t("editor.imageUploadFailed"))).toBeInTheDocument();
       expect(within(q1()).getByLabelText(t("editor.image"))).toHaveValue("");
+    });
+
+    const URL_X = "https://storage.example/quizImages/h1/x.webp";
+    const card = (n: number) => within(screen.getByRole("group", { name: t("editor.question", { n }) }));
+
+    /** A fresh quiz with two questions and an upload on the first that waits to be finished. */
+    async function startUpload() {
+      let finish!: () => Promise<void>;
+      vi.mocked(uploadQuizImage).mockReturnValue(
+        new Promise<string>((resolve) => {
+          finish = () => act(async () => resolve(URL_X));
+        }),
+      );
+      renderEditor("yeni");
+      await userEvent.type(card(1).getByLabelText(t("editor.text")), "Görselli");
+      await userEvent.click(screen.getByRole("button", { name: t("editor.addQuestion") }));
+      pick(card(1).getByLabelText(t("editor.imageUpload")), new File([new Uint8Array(10)], "a.png", { type: "image/png" }));
+      return finish;
+    }
+
+    it("a question moved while its image uploads still gets the image and the busy state", async () => {
+      const finish = await startUpload();
+      await userEvent.click(screen.getByRole("button", { name: t("editor.moveDown", { n: 1 }) }));
+      expect(card(2).getByLabelText(t("editor.imageUploading"))).toBeDisabled();
+      expect(card(1).getByLabelText(t("editor.imageUpload"))).toBeEnabled();
+      await finish();
+      expect(card(2).getByLabelText(t("editor.text"))).toHaveValue("Görselli");
+      expect(card(2).getByLabelText(t("editor.image"))).toHaveValue(URL_X);
+      expect(card(1).getByLabelText(t("editor.image"))).toHaveValue("");
+      expect(card(2).getByLabelText(t("editor.imageUpload"))).toBeEnabled();
+    });
+
+    it("an image for a question deleted while uploading is dropped", async () => {
+      const finish = await startUpload();
+      await userEvent.click(screen.getByRole("button", { name: t("editor.removeQuestion", { n: 1 }) }));
+      expect(card(1).getByLabelText(t("editor.imageUpload"))).toBeEnabled();
+      await finish();
+      expect(card(1).getByLabelText(t("editor.image"))).toHaveValue("");
     });
   });
 });
