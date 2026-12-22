@@ -88,7 +88,10 @@ interface TransitionSpec {
   needsQuiz: boolean;
   /** nodes read (after the lock) to compute the result */
   parts: readonly RoomPart[];
-  /** dry-run the plan on unlocked data first, so precondition failures never take the lock */
+  /**
+   * The dry run before the lock (see transition) also reads `parts`. Only for a precondition that
+   * needs them (start: at least one player); otherwise meta/state decide.
+   */
   precheck: boolean;
   /** request carries the qIndex the host is looking at (idempotent step) */
   step?: boolean;
@@ -104,7 +107,7 @@ const SPECS = {
     plan: planReveal,
     needsQuiz: true,
     parts: ["players", "answers", "scores", "banned"],
-    precheck: true,
+    precheck: false,
     step: true,
   },
   showLeaderboard: {
@@ -132,7 +135,8 @@ const SPECS = {
 
 /**
  * Host transition without a room-wide transaction:
- *  1. host + phase checks on meta/state (and an optional dry run on unlocked data),
+ *  1. host + phase checks and a dry run of the plan on unlocked meta/state, so a failed
+ *     precondition never takes the lock,
  *  2. RTDB transaction on games/{pin}/state only → sets state.lock (players never write
  *     state, so joins/answers cannot force retries; rules freeze inputs while locked),
  *  3. reads just the nodes the step needs, computes the result,
