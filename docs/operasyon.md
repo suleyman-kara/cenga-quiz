@@ -124,7 +124,7 @@ Her sunucu çağrısı Cloud Logging'e tek satır yazar: `host` mesajı,
 `{ action, pin, ms, outcome }` alanlarıyla. `outcome` değeri `ok`, `busy`
 (aynı anda iki işlem; istemci kendisi tekrar dener), `refused:<kod>` ya da
 `error` olur. Katılım tetikleyicisi `playerJoined` satırına `delayMs` yazar:
-katılımla lobideki isim düzeltmesi arasında geçen süre.
+katılımla oyuncu sayısının güncellenmesi arasında geçen süre.
 
 İsteğe bağlı alarmlar (Google Cloud → Logging → Log-based metrics → Alerting):
 

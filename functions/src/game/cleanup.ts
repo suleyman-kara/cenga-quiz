@@ -40,6 +40,8 @@ async function removeRoom(db: Database, pin: string): Promise<void> {
   const fs = await firestore();
   await Promise.all([
     db.ref(`games/${pin}`).remove(),
+    // rooms created before the join trigger stopped reserving names may still have this (it holds
+    // names); can go in a later release
     db.ref(`nameClaims/${pin}`).remove(),
     fs.doc(`liveGames/${pin}`).delete(),
   ]);

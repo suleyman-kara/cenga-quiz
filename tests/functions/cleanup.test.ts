@@ -152,7 +152,7 @@ describe("runCleanup", () => {
     expect((await adminDb().ref("gameIndex/400002").get()).exists()).toBe(false);
   });
 
-  it("removes a room's name claims together with the room", async () => {
+  it("removes the name claims an older release left, together with the room", async () => {
     const now = Date.now();
     const r = room("ended", now - 31 * MIN);
     delete (r as { players?: unknown }).players; // no join trigger racing the assertion

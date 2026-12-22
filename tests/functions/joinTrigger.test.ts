@@ -1,6 +1,6 @@
 /**
- * Join/leave database triggers (functions emulator): names are sanitized right after joining,
- * meta.playerCount / meta.full / meta.lastActivityAt are maintained. Triggers run
+ * Join/leave database triggers (functions emulator): meta.playerCount / meta.full /
+ * meta.lastActivityAt are maintained; names stay as typed until the game starts. Triggers run
  * asynchronously, so assertions poll.
  */
 import { describe, it, expect, beforeEach, afterAll } from "vitest";
@@ -19,11 +19,12 @@ import {
 import { club } from "../../src/club.config";
 import type { GameMeta, PlayerEntry } from "../../shared/types";
 
+let host: Client;
 let pin: string;
 
 async function newGame() {
   await allowHost("host@example.com");
-  const host = await signInGoogle("host1", "host@example.com");
+  host = await signInGoogle("host1", "host@example.com");
   await saveQuiz("q1", host.uid);
   ({ pin } = await host.call("createGame", { quizId: "q1" }));
 }
@@ -43,23 +44,26 @@ async function eventually<T>(read: () => Promise<T>, pred: (v: T) => boolean, ms
   return v;
 }
 const meta = () => readRoom<GameMeta>(pin, "meta");
-const nameOf = (uid: string) => async () => (await readRoom<PlayerEntry | null>(pin, `players/${uid}`))?.name;
+const players = async () => (await readRoom<Record<string, PlayerEntry> | null>(pin, "players")) ?? {};
 
 describe("join/leave triggers", () => {
   beforeEach(resetEmulators);
   afterAll(disposeClients);
 
-  it("sanitizes a blocked name and suffixes a case-insensitive duplicate right after joining", async () => {
+  it("leaves names as typed in the lobby; start makes them allowed and unique", async () => {
     await newGame();
     const [a, b, c] = await Promise.all([signInAnon(), signInAnon(), signInAnon()]);
     await join(a, "Ali");
     await join(b, "ALİ");
     await join(c, "s1kt1r");
-    expect(await eventually(nameOf(b.uid), (n) => n === "ALİ (2)")).toBe("ALİ (2)");
-    expect(await eventually(nameOf(c.uid), (n) => n === "Oyuncu 1")).toBe("Oyuncu 1");
-    expect(await nameOf(a.uid)()).toBe("Ali");
+    await eventually(meta, (v) => v.playerCount === 3);
+    const lobby = await players();
+    expect([a, b, c].map((p) => lobby[p.uid].name)).toEqual(["Ali", "ALİ", "s1kt1r"]);
+    await host.call("startGame", { pin });
+    const started = await players();
+    expect([a, b, c].map((p) => started[p.uid].name)).toEqual(["Ali", "ALİ (2)", "Oyuncu 1"]);
     // the entry stays complete (joinedAt kept)
-    expect(typeof (await readRoom<PlayerEntry>(pin, `players/${c.uid}`)).joinedAt).toBe("number");
+    expect(started[c.uid].joinedAt).toBe(lobby[c.uid].joinedAt);
   });
 
   it("maintains meta.playerCount and meta.lastActivityAt on joins and leaves", async () => {
@@ -67,9 +71,8 @@ describe("join/leave triggers", () => {
     const ps = await Promise.all([signInAnon(), signInAnon(), signInAnon()]);
     for (const [i, p] of ps.entries()) await join(p, `Kişi${i}`);
     const m = await eventually(meta, (v) => v.playerCount === 3);
-    const players = await readRoom<Record<string, PlayerEntry>>(pin, "players");
     // concurrent joins: lastActivityAt is one of the join times (only the 6 h abandon check uses it)
-    const joins = Object.values(players).map((p) => p.joinedAt);
+    const joins = Object.values(await players()).map((p) => p.joinedAt);
     expect(joins).toContain((await meta()).lastActivityAt);
     expect(m.full).toBe(false);
     expect(m.hostUid).toBeTruthy();
@@ -94,40 +97,47 @@ describe("join/leave triggers", () => {
   it("does not resurrect a room or a player that is gone by the time the trigger runs", async () => {
     await newGame();
     const p = await signInAnon();
-    await join(p, "orospu");
+    await join(p, "Ali");
     await adminDb().ref(`games/${pin}`).remove();
     await new Promise((r) => setTimeout(r, 1500));
     expect(await readRoom(pin)).toBeNull();
   });
 
-  it("a burst of joins with the same name: every player ends up with a distinct name and is counted once", async () => {
+  it("a burst of simultaneous joins, identical names included: each counted once, full exactly at the limit", async () => {
     await newGame();
     const N = 25;
+    // pretend the lobby has room for exactly N more
+    await adminDb().ref(`games/${pin}/meta/playerCount`).set(club.game.maxPlayers - N);
     const ps = await Promise.all(Array.from({ length: N }, () => signInAnon()));
-    await Promise.all(ps.map((p) => join(p, "Ali")));
-    const m = await eventually(meta, (v) => v.playerCount === N, 30_000);
-    expect(m.playerCount).toBe(N);
-    const names = await eventually(
-      async () => Object.values((await readRoom<Record<string, PlayerEntry>>(pin, "players")) ?? {}).map((p) => p.name),
-      (ns) => new Set(ns.map((n) => n.toLocaleLowerCase("tr"))).size === N,
-      30_000,
-    );
-    expect(names).toContain("Ali");
-    expect(names.filter((n) => n === "Ali")).toHaveLength(1);
+    await Promise.all(ps.map((p, i) => join(p, i % 5 === 0 ? `Kişi${i}` : "Ali")));
+    const m = await eventually(meta, (v) => (v.playerCount ?? 0) >= club.game.maxPlayers && v.full === true, 30_000);
+    expect(m.playerCount).toBe(club.game.maxPlayers);
+    // a name written by the trigger or an event counted twice would show up here
+    await new Promise((r) => setTimeout(r, 1500));
+    expect(await meta()).toMatchObject({ playerCount: club.game.maxPlayers, full: true });
+    const typed = Object.values(await players()).map((p) => p.name);
+    expect(typed).toHaveLength(N);
+    expect(typed.filter((n) => n === "Ali")).toHaveLength(20);
+
+    await host.call("startGame", { pin });
+    const names = Object.values(await players()).map((p) => p.name.toLocaleLowerCase("tr"));
+    expect(new Set(names).size).toBe(N);
+    expect(await meta()).toMatchObject({ playerCount: N, full: false });
   });
 
-  it("a name is free again once its owner left", async () => {
+  it("leaving and joining again, and a kick, are counted", async () => {
     await newGame();
     const [a, b] = await Promise.all([signInAnon(), signInAnon()]);
     await join(a, "Deniz");
     await eventually(meta, (v) => v.playerCount === 1);
     await leave(a);
     await eventually(meta, (v) => v.playerCount === 0);
+    await join(a, "Deniz");
     await join(b, "DENİZ");
+    await eventually(meta, (v) => v.playerCount === 2);
+    await host.call("kickPlayer", { pin, uid: b.uid });
     await eventually(meta, (v) => v.playerCount === 1);
-    // give the trigger time to (not) rename it
-    await new Promise((r) => setTimeout(r, 1500));
-    expect(await nameOf(b.uid)()).toBe("DENİZ");
+    expect(Object.keys(await players())).toEqual([a.uid]);
   });
 
   it("start recounts the players (a lost trigger cannot leave the count wrong)", async () => {
@@ -137,7 +147,6 @@ describe("join/leave triggers", () => {
     await join(b, "Efe");
     await eventually(meta, (v) => v.playerCount === 2);
     await adminDb().ref(`games/${pin}/meta`).update({ playerCount: 77, full: true });
-    const host = await signInGoogle("host1", "host@example.com");
     await host.call("startGame", { pin });
     expect(await meta()).toMatchObject({ playerCount: 2, full: false });
   });

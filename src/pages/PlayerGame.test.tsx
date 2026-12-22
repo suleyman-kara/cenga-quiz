@@ -370,7 +370,8 @@ describe("PlayerGame", () => {
     expect(screen.getByText(t("common.computing"))).toBeInTheDocument();
   });
 
-  it("shows the name from the player's own server entry (the server may rename it)", () => {
+  it("after start: shows the name from the player's own server entry (start may rename it)", () => {
+    vi.mocked(hooks.useGameState).mockReturnValue(state("question"));
     vi.mocked(hooks.useMyPlayer).mockReturnValue({ name: "Ayşe (2)", joinedAt: 1 });
     renderPlay();
     expect(screen.getByText("Ayşe (2)")).toBeInTheDocument();

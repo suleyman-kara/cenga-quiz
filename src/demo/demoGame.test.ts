@@ -63,6 +63,19 @@ describe("demo game", () => {
     expect(await game.checkGame(DEMO_PIN)).toEqual({ kind: "rejoin", name: "Sen" });
   });
 
+  it("a duplicate or blocked name stays as typed in the lobby and is changed by start, like the server", async () => {
+    for (const [typed, final] of [["AYŞE", "AYŞE (2)"], ["s1kt1r", "Oyuncu 1"]]) {
+      const g = createDemoGame({ quiz, theme: "default", bots: 1, now: time.now, schedule: time.schedule, random: () => 0.3 });
+      time.advance(5_000); // the first bot, "Ayşe", is in
+      const myName = () => (g.read(paths.player(DEMO_PIN, DEMO_UID)) as PlayerEntry).name;
+      await g.joinGame(typed);
+      expect(myName()).toBe(typed);
+      await g.hostCall("startGame", { pin: DEMO_PIN });
+      expect(myName()).toBe(final);
+      g.dispose();
+    }
+  });
+
   it("runs the real server transitions: start → answers → reveal → leaderboard → next → end", async () => {
     time.advance(60_000);
     await game.joinGame("Sen");

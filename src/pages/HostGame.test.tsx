@@ -177,6 +177,20 @@ describe("HostGame", () => {
     expect(hostCall).toHaveBeenCalledWith("kickPlayer", { pin: "123456", uid: "u1" });
   });
 
+  it("lobby: the open players panel masks blocked names and marks duplicates too", async () => {
+    vi.mocked(hooks.usePlayers).mockReturnValue([
+      { uid: "u0", name: "Ali", joinedAt: 0 },
+      { uid: "u1", name: "amk", joinedAt: 1 },
+      { uid: "u2", name: "ALİ", joinedAt: 2 },
+    ]);
+    renderHost();
+    await userEvent.click(screen.getByText(t("hostGame.playersPanel", { count: 3 })));
+    expect(document.body.innerHTML).not.toMatch(/amk/i);
+    const rows = [...document.querySelectorAll(".stage-panel__list li")];
+    expect(rows.map((r) => r.hasAttribute("data-duplicate"))).toEqual([true, false, true]);
+    expect(rows.map((r) => r.hasAttribute("data-masked"))).toEqual([false, true, false]);
+  });
+
   it("mid-game panel and leaderboard mask blocked names too", async () => {
     vi.mocked(hooks.usePlayers).mockReturnValue([{ uid: "u0", name: "amk", joinedAt: 0 }]);
     vi.mocked(hooks.useGameState).mockReturnValue({ ...qState(0), phase: "leaderboard" });

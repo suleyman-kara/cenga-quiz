@@ -90,16 +90,16 @@ const PLAYER_REF = {
   minInstances: MIN_INSTANCES,
 };
 
-/** Sanitizes the name right away and keeps meta.playerCount / full / lastActivityAt current. */
+/** Keeps meta.playerCount / full / lastActivityAt current; names are fixed at start (planStart). */
 export const playerJoined = onValueCreated(PLAYER_REF, async (event) => {
   const t0 = Date.now();
-  const out = await onPlayerJoined(event.params.pin, event.params.uid, event.data.val());
+  const out = await onPlayerJoined(event.params.pin, event.data.val());
   // delay = time from the join write to the trigger finishing (lobby lag under load)
   logger.info("playerJoined", { pin: event.params.pin, ms: Date.now() - t0, delayMs: Date.now() - Date.parse(event.time), ...out });
 });
 
 export const playerLeft = onValueDeleted(PLAYER_REF, async (event) => {
   const t0 = Date.now();
-  const playerCount = await onPlayerLeft(event.params.pin, event.params.uid, event.data.val());
+  const playerCount = await onPlayerLeft(event.params.pin);
   logger.info("playerLeft", { pin: event.params.pin, ms: Date.now() - t0, playerCount });
 });
